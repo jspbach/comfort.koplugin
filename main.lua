@@ -17,6 +17,7 @@ end
 
 local Comfort = WidgetContainer:extend{ name = "comfort", is_doc_only = true }
 function Comfort:init()
+    pcall(K.applyPalette, self.ui.highlight)
     self.ui.menu:registerToMainMenu(self)
     self.ui:registerPostReaderReadyCallback(function() K.try("pin", Pin.restore, self.ui) end)
     require("dispatcher"):registerAction("comfort_return", { category = "none", event = "ComfortReturn", title = _("Return to pinned page"), reader = true })

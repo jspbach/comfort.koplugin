@@ -171,9 +171,39 @@ end
 function K.dot(hl, color, ring, callback)
     local name = color
     for _, c in ipairs(hl.highlight_colors or {}) do if c[2] == color then name = c[1] end end
+    local custom = hl.custom_colors and hl.custom_colors[color]
+    if custom and custom.name then name = custom.name end
     return Tap:new{ callback = callback, hint = name, Dot:new{ hl = hl, color = color, ring = ring } }
 end
-K.colors = { "yellow", "orange", "purple", "cyan" } -- KOReader colour slots shown on the bars
+
+-- ---- palette: edit here ------------------------------------------------
+-- slot = KOReader's colour id (what is saved with each highlight), in the order shown on the bars.
+-- name = what KOReader calls it. code = its colour; leave out to keep KOReader's own.
+K.palette = {
+    { slot = "yellow", name = "Reaction" },                 -- #FFFF33
+    { slot = "orange", name = "Plot" },                     -- #FF8800
+    { slot = "purple", name = "Feeling", code = "#FF70B8" }, -- rose
+    { slot = "cyan",   name = "Core" },                     -- #00FFEE
+    { slot = "green",  name = "Motif" },                    -- #00AA66
+    { slot = "gray",   name = "Craft" },                    -- follows "Gray highlight opacity"
+}
+K.colors = {}
+for i, p in ipairs(K.palette) do K.colors[i] = p.slot end
+
+-- Give KOReader the same names and colours, so highlights on the page match the dots.
+function K.applyPalette(hl)
+    if hl.custom_colors then -- newer KOReader: fill empty slots, never overwrite a choice made there
+        for _, p in ipairs(K.palette) do
+            if not hl.custom_colors[p.slot] then hl.custom_colors[p.slot] = { name = p.name, code = p.code } end
+        end
+        G_reader_settings:saveSetting("highlight_custom_colors", hl.custom_colors)
+        return
+    end
+    for _, p in ipairs(K.palette) do -- up to 2026.07: no such setting, set them directly
+        if p.code then Blitbuffer.HIGHLIGHT_COLORS[p.slot] = p.code end
+        for _, c in ipairs(hl.highlight_colors) do if c[2] == p.slot then c[1] = p.name end end
+    end
+end
 
 function K.card(child, opt)
     opt = opt or {}
