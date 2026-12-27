@@ -1,43 +1,143 @@
--- Comfort: six small in-book changes, each with its own switch (Tools > More tools > Comfort).
+-- Comfort: quieter in-book screens for KOReader.
+-- Every part has its own file and switch (Tools > More tools > Comfort). See docs/DEVELOPMENT.md.
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local Dispatcher = require("dispatcher")
 local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local K = require("comfort_kit")
+local Palette = require("comfort_palette") -- before first_run_done is set: it looks at it
 require("comfort_footnote")
 local Pin = require("comfort_pin")
 require("comfort_highlight")
 require("comfort_notes")
 require("comfort_search")
 local Mark = require("comfort_bookmark")
+require("comfort_list")
+local Scrub = require("comfort_scrub")
+require("comfort_toc")
+require("comfort_dict")
 
 if not K.get("first_run_done") then
     G_reader_settings:makeTrue("footnote_link_in_popup") -- off by default in KOReader
     K.set("first_run_done", true)
 end
+if not K.get("palette") then
+    Palette.save()
+end
 
-local Comfort = WidgetContainer:extend{ name = "comfort", is_doc_only = true }
+local Comfort = WidgetContainer:extend({ name = "comfort", is_doc_only = true })
+
 function Comfort:init()
+    K.try("palette", Palette.apply, self.ui.highlight)
     self.ui.menu:registerToMainMenu(self)
     self.ui:registerPostReaderReadyCallback(function() K.try("pin", Pin.restore, self.ui) end)
-    require("dispatcher"):registerAction("comfort_return", { category = "none", event = "ComfortReturn", title = _("Return to pinned page"), reader = true })
+    Dispatcher:registerAction(
+        "comfort_return",
+        { category = "none", event = "ComfortReturn", title = _("Return to pinned page"), reader = true }
+    )
+    Dispatcher:registerAction(
+        "comfort_scrub",
+        { category = "none", event = "ComfortScrub", title = _("Look around the book"), reader = true }
+    )
 end
-function Comfort:onReaderReady() K.try("pin", Pin.setup, self.ui) K.try("bookmark", Mark.setup, self.ui) end
+
+function Comfort:onReaderReady()
+    K.try("pin", Pin.setup, self.ui)
+    K.try("bookmark", Mark.setup, self.ui)
+    K.try("scrub", Scrub.setup, self.ui)
+end
 function Comfort:onSaveSettings() K.try("pin", Pin.save, self.ui) end
-function Comfort:onComfortReturn() Pin.goBack(self.ui) return true end
+function Comfort:onComfortReturn()
+    Pin.goBack(self.ui)
+    return true
+end
+function Comfort:onComfortScrub()
+    Scrub.show(self.ui)
+    return true
+end
 
 function Comfort:addToMainMenu(items)
+    local function redraw() UIManager:setDirty(self.ui.dialog, "ui") end
+    -- on/off for one part; grey, with the reason on hold, if the part switched itself off
     local function switch(key, text)
-        return { text_func = function() return K.off[key] and text .. " " .. _("(off: KOReader changed)") or text end,
-            help_text = K.off[key], enabled_func = function() return not K.off[key] end, checked_func = function() return K.on(key) end, callback = function() K.set(key, not K.get(key, true)) UIManager:setDirty(self.ui.dialog, "ui") end }
+        return {
+            text_func = function() return K.off[key] and text .. " " .. _("(off: KOReader changed)") or text end,
+            help_text = K.off[key],
+            enabled_func = function() return not K.off[key] end,
+            checked_func = function() return K.on(key) end,
+            callback = function()
+                K.set(key, not K.get(key, true))
+                redraw()
+            end,
+        }
     end
-    local function pick(key, default, value, text)
-        return { text = text, radio = true, checked_func = function() return K.get(key, default) == value end, callback = function() K.set(key, value) UIManager:setDirty(self.ui.dialog, "ui") end }
+    local function choice(key, default, value, text)
+        return {
+            text = text,
+            radio = true,
+            checked_func = function() return K.get(key, default) == value end,
+            callback = function()
+                K.set(key, value)
+                redraw()
+            end,
+        }
     end
-    items.comfort = { text = _("Comfort"), sorting_hint = "more_tools", sub_item_table = {
-        switch("footnote", _("Footnote sheet")), switch("pin", _("Return button")), switch("highlight", _("Highlight bar")),
-        switch("notes", _("Note editor")), switch("search", _("Search box and results")), switch("bookmark", _("Coloured bookmarks")),
-        { text = _("Return button position"), sub_item_table = { pick("pin_place", "auto", "auto", _("Where it covers no text")), pick("pin_place", "auto", "bottom", _("Bottom")), pick("pin_place", "auto", "top", _("Top")) } },
-        { text = _("Bookmark shape"), sub_item_table = { pick("mark_style", "flag", "flag", _("Flag on the side edge")), pick("mark_style", "flag", "ribbon", _("Ribbon from the top")) } },
-    } }
+    local function toggle(key, default, text)
+        return {
+            text = text,
+            checked_func = function() return K.get(key, default) end,
+            callback = function() K.set(key, not K.get(key, default)) end,
+        }
+    end
+    items.comfort = {
+        text = _("Comfort"),
+        sorting_hint = "more_tools",
+        sub_item_table = {
+            {
+                text = _("Look around the book"),
+                enabled_func = function() return K.on("scrub") end,
+                callback = function() Scrub.show(self.ui) end,
+            },
+            {
+                text = _("Highlight colours"),
+                enabled_func = function() return not K.off.palette end,
+                callback = function() Palette.show(self.ui) end,
+                separator = true,
+            },
+            switch("footnote", _("Footnote sheet")),
+            switch("pin", _("Return button")),
+            switch("scrub", _("Scrubber")),
+            switch("toc", _("Contents")),
+            switch("dict", _("Dictionary sheet")),
+            switch("highlight", _("Highlight bar")),
+            switch("notes", _("Note editor")),
+            switch("list", _("List of highlights and bookmarks")),
+            switch("search", _("Search box and results")),
+            switch("bookmark", _("Coloured bookmarks")),
+            {
+                text = _("Options"),
+                sub_item_table = {
+                    toggle("scrub_swipe", true, _("Swipe up from the bottom opens the scrubber")),
+                    toggle("dict_justify", false, _("Justify dictionary text")),
+                    {
+                        text = _("Return button position"),
+                        sub_item_table = {
+                            choice("pin_place", "auto", "auto", _("Where it covers no text")),
+                            choice("pin_place", "auto", "bottom", _("Bottom")),
+                            choice("pin_place", "auto", "top", _("Top")),
+                        },
+                    },
+                    {
+                        text = _("Bookmark shape"),
+                        sub_item_table = {
+                            choice("mark_style", "flag", "flag", _("Flag on the side edge")),
+                            choice("mark_style", "flag", "ribbon", _("Ribbon from the top")),
+                        },
+                    },
+                },
+            },
+        },
+    }
 end
+
 return Comfort
