@@ -1,5 +1,7 @@
 local _ = require("gettext")
 return {
     fullname = _("Comfort"),
-    description = _([[Quieter in-book screens: footnotes, return button, highlights, notes, search, bookmarks.]]),
+    description = _(
+        [[Quieter, Kindle-like screens inside a book: contents, highlights, search, dictionary, footnotes.]]
+    ),
 }

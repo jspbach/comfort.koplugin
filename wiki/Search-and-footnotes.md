@@ -4,7 +4,7 @@
 
 ## Search
 
-**Tap** the magnifier in the top menu. **Hold** it for KOReader's search menu.
+Tap the top of the page, then the magnifier. In KOReader's own menu, hold the magnifier for its search menu.
 
 **Whole word** is on by default: "all" finds *all*, not *small*. Turn it off to find parts of words.
 Results open at the ones nearest your page. Dictionary and Wikipedia are in the same box.

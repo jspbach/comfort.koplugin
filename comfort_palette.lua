@@ -34,15 +34,6 @@ local DEFAULT = {
     { slot = "blue" },
     { slot = "olive" },
 }
--- Before it had a settings screen, Comfort came with these values in its code. Installs from then keep them.
-local BEFORE_SETTINGS = {
-    yellow = { name = "Reaction" },
-    orange = { name = "Plot" },
-    purple = { name = "Feeling", code = "#FF70B8" },
-    cyan = { name = "Core" },
-    green = { name = "Motif" },
-    gray = { name = "Craft" },
-}
 -- Colours that stay readable behind text on a colour e-ink screen.
 local SWATCHES = {
     { "#FFFF33", "#FFE14D", "#FFC233", "#FF8800", "#FF6633", "#FF3300", "#FF8A80" },
@@ -59,24 +50,21 @@ end
 
 local function load()
     local known, list = {}, {}
-    for _, d in ipairs(DEFAULT) do
+    for _i, d in ipairs(DEFAULT) do
         known[d.slot] = true
     end
     local stored = K.get("palette")
     if type(stored) == "table" then
-        for _, p in ipairs(stored) do
+        for _i, p in ipairs(stored) do
             if type(p) == "table" and known[p.slot] then
                 known[p.slot] = nil
                 list[#list + 1] = { slot = p.slot, name = p.name, code = p.code, shown = p.shown }
             end
         end
     end
-    local older = not stored and K.get("first_run_done") and BEFORE_SETTINGS or {}
-    for _, d in ipairs(DEFAULT) do -- first run, or a slot missing from the settings
+    for _i, d in ipairs(DEFAULT) do -- first run, or a slot missing from the settings
         if known[d.slot] then
-            local values = older[d.slot] or {}
-            list[#list + 1] =
-                { slot = d.slot, name = values.name, code = values.code, shown = not stored and d.shown or nil }
+            list[#list + 1] = { slot = d.slot, shown = not stored and d.shown or nil }
         end
     end
     return list
@@ -86,7 +74,7 @@ local function refreshShown() -- K.colors is shared by every bar, so change it i
     for i = #K.colors, 1, -1 do
         K.colors[i] = nil
     end
-    for _, p in ipairs(Palette.list) do
+    for _i, p in ipairs(Palette.list) do
         if p.shown then
             K.colors[#K.colors + 1] = p.slot
         end
@@ -98,7 +86,7 @@ K.colors = {}
 refreshShown()
 
 function Palette.entry(slot)
-    for _, p in ipairs(Palette.list) do
+    for _i, p in ipairs(Palette.list) do
         if p.slot == slot then
             return p
         end
@@ -114,7 +102,7 @@ function Palette.name(hl, slot)
     if p and p.name then
         return p.name
     end
-    for _, c in ipairs(hl.highlight_colors) do
+    for _i, c in ipairs(hl.highlight_colors) do
         if c[2] == slot then
             return original_names[slot] or c[1]
         end
@@ -133,7 +121,7 @@ end
 -- Make KOReader use our names and codes, so highlights on the page match the dots.
 function Palette.apply(hl)
     if hl.custom_colors then
-        for _, p in ipairs(Palette.list) do
+        for _i, p in ipairs(Palette.list) do
             if (p.name or p.code) and not hl.custom_colors[p.slot] then
                 hl.custom_colors[p.slot] = { name = p.name, code = p.code }
             end
@@ -141,7 +129,7 @@ function Palette.apply(hl)
         G_reader_settings:saveSetting("highlight_custom_colors", hl.custom_colors)
         return
     end
-    for _, c in ipairs(hl.highlight_colors) do
+    for _i, c in ipairs(hl.highlight_colors) do
         local slot = c[2]
         local p = Palette.entry(slot) or {}
         original_names[slot] = original_names[slot] or c[1]
@@ -149,6 +137,21 @@ function Palette.apply(hl)
         if original_codes[slot] then
             Blitbuffer.HIGHLIGHT_COLORS[slot] = p.code or original_codes[slot]
         end
+    end
+end
+
+function Palette.reload() -- after an import
+    Palette.list = load()
+    refreshShown()
+end
+-- KOReader's own names and codes again, for the uninstaller.
+function Palette.forget()
+    Palette.list = {}
+    for slot, code in pairs(original_codes) do
+        Blitbuffer.HIGHLIGHT_COLORS[slot] = code
+    end
+    for _i, c in ipairs(require("apps/reader/modules/readerhighlight").highlight_colors or {}) do
+        c[1] = original_names[c[2]] or c[1]
     end
 end
 
@@ -241,9 +244,9 @@ local function showOne(ui, slot)
         })
     )
     if hasOwnCode(hl, slot) then
-        for _, line in ipairs(SWATCHES) do
+        for _i, line in ipairs(SWATCHES) do
             local group = HorizontalGroup:new({ align = "center" })
-            for _, swatch in ipairs(line) do
+            for _i, swatch in ipairs(line) do
                 table.insert(
                     group,
                     K.swatch(
@@ -294,7 +297,7 @@ local function showOne(ui, slot)
                     end
                     set("code", new)
                 end, "#FF70B8")
-            end)
+            end, { hint = _("Colour code") })
         )
         table.insert(buttons, K.gap(8))
     end
@@ -345,6 +348,7 @@ function showList(ui)
             ),
         })
         local open = K.Tap:new({
+            hint = _("Change this colour"),
             callback = function()
                 UIManager:close(float)
                 showOne(ui, p.slot)
@@ -382,7 +386,7 @@ function showList(ui)
                 text = _("Use KOReader's own names and colours again? Your highlights stay as they are."),
                 ok_text = _("Reset"),
                 ok_callback = function()
-                    for _, p in ipairs(Palette.list) do
+                    for _i, p in ipairs(Palette.list) do
                         p.name, p.code = nil, nil
                         if hl.custom_colors then
                             hl.custom_colors[p.slot] = nil

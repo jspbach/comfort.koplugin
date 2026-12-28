@@ -9,7 +9,7 @@
 # into $WORK (default /tmp/comfort_test); screenshots and logs end up there too.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-PLUGIN=$(dirname "$HERE")
+PLUGIN=${PLUGIN:-$(dirname "$HERE")} # or a build: PLUGIN=/path/to/comfort.koplugin
 VERSION=${VERSION:-v2026.07.1}
 WORK=${WORK:-/tmp/comfort_test}
 KR=${KR:-$WORK/koreader-$VERSION}
@@ -31,27 +31,34 @@ if [ ! -s "$BOOK" ]; then # the scenarios rely on this edition's pages and notes
     (cd "$WORK/book/src" && zip -qX0 "$BOOK" mimetype && zip -qXr9 "$BOOK" META-INF epub)
 fi
 
-[ $# -gt 0 ] || set -- parts list scrub toc dict faults missing
+if [ $# -eq 0 ]; then
+    set -- parts list scrub toc bar dict faults missing
+    [ ! -e "$PLUGIN/comfort_type.lua" ] || set -- "$@" type # the Typographer edition
+fi
 failed=0
 for scenario in "$@"; do
     file=$HERE/$scenario.lua
     [ -f "$file" ] || file=$(realpath "$scenario")
     name=$(basename "$file" .lua)
-    run=$WORK/$name
-    rm -rf "${run:?}"
+    run=$WORK/${RUN:-$name}
+    [ -n "${KEEP:-}" ] || rm -rf "${run:?}" # KEEP=1 goes on with the settings of the last run, as an update does
     mkdir -p "$run/home/patches" "$run/home/plugins/comfort.koplugin" "$run/out"
     cp "$HERE/driver.lua" "$run/home/patches/2-comfort-driver.lua"
-    cp -r "$PLUGIN"/*.lua "$PLUGIN/icons" "$run/home/plugins/comfort.koplugin/"
-    cp "$BOOK" "$run/test.epub"
+    : > "$run/out/log.txt"
+    for part in "$PLUGIN"/*.lua "$PLUGIN/icons" "$PLUGIN/lessons"; do
+        [ ! -e "$part" ] || cp -r "$part" "$run/home/plugins/comfort.koplugin/"
+    done
+    [ -e "$run/test.epub" ] || cp "$BOOK" "$run/test.epub"
     # a scenario may ask for settings or for KOReader functions to be missing, in comment lines
     extra=$(sed -n 's/^-- settings: //p' "$file")
     remove=$(sed -n 's/^-- remove: //p' "$file")
-    cat > "$run/home/settings.reader.lua" <<LUA
+    [ -e "$run/home/settings.reader.lua" ] || cat > "$run/home/settings.reader.lua" <<LUA
 return { ["color_rendering"]=true, ["quickstart_shown_version"]=99999999999999, ["last_migration_date"]=99999999,
 ["cre_font"]="EB Garamond", ["copt_font_size"]=18, ["copt_h_page_margins"]={36,36}, ["copt_t_page_margin"]=45, ["copt_b_page_margin"]=13,
 ["screen_dpi"]=300, ["custom_screen_dpi"]=300, ["show_battery_warning"]=false, ["reader_footer_mode"]=0, $extra }
 LUA
-    (cd "$KR/lib/koreader" && KO_HOME=$run/home OUTD=$run/out SCNF=$file REMOVE=$remove XDG_RUNTIME_DIR=$run \
+    # HOME: uninstalling goes through every book in it, and yours aren't for testing
+    (cd "$KR/lib/koreader" && HOME=$run KO_HOME=$run/home OUTD=$run/out SCNF=$file REMOVE=$remove XDG_RUNTIME_DIR=$run \
         EMULATE_READER_W=1264 EMULATE_READER_H=1680 SDL_VIDEO_DRIVER=dummy SDL_VIDEODRIVER=dummy \
         timeout 170 ./luajit reader.lua "$run/test.epub" > "$run/koreader.log" 2>&1) || true
     echo "== $name"

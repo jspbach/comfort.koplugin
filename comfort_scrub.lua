@@ -70,14 +70,6 @@ end
 
 -- ---- bar ---------------------------------------------------------------
 
-local function fill(bb, x, y, w, h, color)
-    if Blitbuffer.isColor8(color) then
-        bb:paintRect(x, y, w, h, color)
-    else
-        bb:paintRectRGB32(x, y, w, h, color)
-    end
-end
-
 -- `starts` cut the bar into segments; read ones are black. `marks` = { { page, color } }.
 local Bar = Widget:extend({ width = 0, height = 0, thick = 8, first = 1, last = 1, page = 1 })
 function Bar:getSize() return Geom:new({ w = self.width, h = self.height }) end
@@ -96,9 +88,9 @@ function Bar:paintTo(bb, x, y)
         local from = self:xOf(start)
         local to = self.starts[i + 1] and self:xOf(self.starts[i + 1]) - gap or self.width
         if to > from then
-            fill(bb, x + from, top, to - from, thick, K.HAIR)
+            K.fill(bb, x + from, top, to - from, thick, K.HAIR)
             if now > from then
-                fill(bb, x + from, top, math.min(now, to) - from, thick, K.BLACK)
+                K.fill(bb, x + from, top, math.min(now, to) - from, thick, K.BLACK)
             end
         end
     end
@@ -106,17 +98,17 @@ function Bar:paintTo(bb, x, y)
         return
     end
 
-    for _, mark in ipairs(self.marks) do
+    for _i, mark in ipairs(self.marks) do
         local mx = x + self:xOf(mark.page) - S(3)
-        fill(bb, mx, y + S(2), S(7), S(12), K.BLACK)
-        fill(bb, mx + S(1), y + S(3), S(5), S(10), mark.color)
+        K.fill(bb, mx, y + S(2), S(7), S(12), K.BLACK)
+        K.fill(bb, mx + S(1), y + S(3), S(5), S(10), mark.color)
     end
-    fill(bb, x + now - S(4), top - S(7), S(9), thick + S(14), K.WHITE)
-    fill(bb, x + now - S(2), top - S(5), S(5), thick + S(10), K.BLACK)
+    K.fill(bb, x + now - S(4), top - S(7), S(9), thick + S(14), K.WHITE)
+    K.fill(bb, x + now - S(2), top - S(5), S(5), thick + S(10), K.BLACK)
     if self.origin and self.origin ~= self.page and self.origin >= self.first and self.origin <= self.last then
         local ox, oy = x + self:xOf(self.origin), top + thick + S(3)
         for i = 0, S(7) do
-            fill(bb, ox - math.floor(i / 2), oy + i, i + 1, 1, K.BLACK)
+            K.fill(bb, ox - math.floor(i / 2), oy + i, i + 1, 1, K.BLACK)
         end
     end
 end
@@ -140,6 +132,7 @@ function Scrub:init()
         Pan = "pan",
         PanRelease = "pan_release",
         Swipe = "swipe",
+        Hold = "hold",
         HoldPan = "hold_pan",
         HoldRelease = "hold_release",
     }) do
@@ -151,7 +144,9 @@ function Scrub:init()
             { Close = { { group.Back } }, NextPage = { { group.PgFwd } }, PrevPage = { { group.PgBack } } }
     end
     self:layout()
-    self:requestTiles()
+    if not self.dragging then
+        self:requestTiles()
+    end
 end
 
 function Scrub:sheet()
@@ -180,7 +175,7 @@ function Scrub:sheet()
             self.grid and _("One large page") or _("Several pages"),
             function() self:toggleGrid() end
         ),
-        K.iconButton("list", _("Contents"), function()
+        K.iconButton("contents", _("Contents"), function()
             self:close()
             self.ui.toc:onShowToc()
         end),
@@ -203,7 +198,7 @@ function Scrub:sheet()
 
     local old = self.bar -- keep its place on screen: a drag may ask before the next repaint
     self.bar = Bar:new({
-        dimen = old and old.dimen,
+        dimen = old and old.dimen or Geom:new({ x = S(SIDE), y = -1, w = w, h = 0 }), -- not painted yet: x is known
         width = w,
         height = S(46),
         first = range.first,
@@ -253,7 +248,7 @@ function Scrub:sheet()
             K.textButton(
                 T(_("Back to %1"), K.pageLabel(self.ui, self.origin)),
                 function() self:close() end,
-                { size = 16, vpad = 9 }
+                { size = 16, vpad = 9, hint = _("Stay") }
             )
         )
         table.insert(middle, K.gap(8))
@@ -262,7 +257,7 @@ function Scrub:sheet()
             K.textButton(
                 T(_("Go to %1"), K.pageLabel(self.ui, self.page)),
                 function() self:go(self.page) end,
-                { filled = true, size = 16, vpad = 9 }
+                { filled = true, size = 16, vpad = 9, hint = _("Go") }
             )
         )
     else
@@ -271,7 +266,7 @@ function Scrub:sheet()
     local step = self.grid and self.per_grid or 1
     local function arrows(...)
         local group = HorizontalGroup:new({ align = "center" })
-        for _, b in ipairs({ ... }) do
+        for _i, b in ipairs({ ... }) do
             table.insert(
                 group,
                 K.iconButton(
@@ -290,8 +285,8 @@ function Scrub:sheet()
             "chapter_prev",
             _("Previous chapter"),
             function() return self.ui.toc:getPreviousChapter(self.page) or 1 end,
-        }, { "prev", nil, function() return self.page - step end, self.page - 10 * step }),
-        arrows({ "next", nil, function() return self.page + step end, self.page + 10 * step }, {
+        }, { "prev", _("Earlier"), function() return self.page - step end, self.page - 10 * step }),
+        arrows({ "next", _("Next"), function() return self.page + step end, self.page + 10 * step }, {
             "chapter_next",
             _("Next chapter"),
             function() return self.ui.toc:getNextChapter(self.page) or self.total end,
@@ -308,7 +303,7 @@ function Scrub:partStarts(level)
     self.parts = self.parts or {}
     if not self.parts[level] then
         local starts = { 1 }
-        for _, entry in ipairs(Outline.of(self.ui).nodes) do
+        for _i, entry in ipairs(Outline.of(self.ui).nodes) do
             if entry.level <= level and entry.page > starts[#starts] then
                 starts[#starts + 1] = entry.page
             end
@@ -376,7 +371,7 @@ function Scrub:requestTiles()
     local thumbnail = self.ui.thumbnail
     thumbnail:cancelPageThumbnailRequests(self.batch)
     local wanted, kept = {}, {}
-    for _, card in ipairs(self.cards) do
+    for _i, card in ipairs(self.cards) do
         wanted[#wanted + 1] = card.page
     end
     table.sort(wanted, function(a, b) return math.abs(a - self.page) < math.abs(b - self.page) end)
@@ -386,13 +381,13 @@ function Scrub:requestTiles()
         wanted[#wanted + 1] = self.page + 2
         wanted[#wanted + 1] = self.page - 2
     end
-    for _, page in ipairs(wanted) do
+    for _i, page in ipairs(wanted) do
         if page >= 1 and page <= self.total then
             kept[page] = self.tiles_size == size and self.tiles[page] or nil
         end
     end
     self.tiles, self.tiles_size = kept, size
-    for _, page in ipairs(wanted) do
+    for _i, page in ipairs(wanted) do
         if page >= 1 and page <= self.total and not kept[page] then
             thumbnail:getPageThumbnail(page, w, h, self.batch, function(tile, _batch, delayed)
                 if not tile or self.closed or self.tiles_size ~= size then
@@ -402,7 +397,7 @@ function Scrub:requestTiles()
                 if not delayed then
                     return
                 end
-                for _, card in ipairs(self.cards) do
+                for _i, card in ipairs(self.cards) do
                     if card.page == page then
                         UIManager:setDirty(
                             self,
@@ -470,7 +465,7 @@ function Scrub:paintTo(bb, x, y)
     local room = self.dimen.h - self.sheet_region.h
     bb:paintRect(x, y, self.dimen.w, room + S(16), BACKDROP) -- S(16): behind the sheet's round corners
     if not self.dragging then
-        for _, card in ipairs(self.cards) do
+        for _i, card in ipairs(self.cards) do
             self:paintCard(bb, x, y, card)
         end
     elseif self.big then
@@ -522,7 +517,7 @@ function Scrub:go(page)
 end
 
 function Scrub:barUnder(pos)
-    for _, bar in ipairs({ self.bar, self.strip }) do
+    for _i, bar in ipairs({ self.bar, self.strip }) do
         if bar.dimen and pos.y >= bar.dimen.y and pos.y < bar.dimen.y + bar.dimen.h then
             return bar
         end
@@ -535,7 +530,7 @@ function Scrub:onScrubTap(_, ges)
         self:move(bar:pageAt(ges.pos.x))
         return true
     end
-    for _, card in ipairs(self.cards) do
+    for _i, card in ipairs(self.cards) do
         if
             ges.pos.x >= card.x
             and ges.pos.x < card.x + card.w
@@ -565,7 +560,15 @@ function Scrub:onScrubPan(_, ges)
     end
     return true
 end
-Scrub.onScrubHoldPan = Scrub.onScrubPan
+-- A finger that rests on the bar and lifts again wants to know; one that moves on is dragging.
+function Scrub:onScrubHold(_, ges)
+    self.held = self:barUnder(ges.pos)
+    return true
+end
+function Scrub:onScrubHoldPan(_, ges)
+    self.held = nil
+    return self:onScrubPan(nil, ges)
+end
 function Scrub:onScrubPanRelease()
     self.opening = nil
     self.drag_bar = nil
@@ -574,7 +577,13 @@ function Scrub:onScrubPanRelease()
     end
     return true
 end
-Scrub.onScrubHoldRelease = Scrub.onScrubPanRelease
+function Scrub:onScrubHoldRelease()
+    if self.held then
+        K.explain(_("Chapter bar"), nil, self.held.dimen)
+    end
+    self.held = nil
+    return self:onScrubPanRelease()
+end
 function Scrub:onScrubSwipe(_, ges)
     if self.opening then
         self.opening = nil
@@ -629,14 +638,28 @@ end
 
 -- ---- opening it --------------------------------------------------------
 
-local M = {}
--- opening = the finger that opened it is still on the screen; ignore it until it lifts
--- page = where to start looking, if not at the open page
-function M.show(ui, opening, page)
+-- The reading bar shows the same bar of chapters.
+local M = { Bar = Bar, rangeFor = rangeFor, SIDE = SIDE }
+-- opt.page = where to start looking, if not at the open page
+-- opt.opening = the finger that opened it is still on the screen; ignore it until it lifts
+-- opt.dragging = that finger is on the bar and goes on dragging
+function M.show(ui, opt)
     if not K.on("scrub") then
         return
     end
-    K.try("scrub", function() UIManager:show(Scrub:new({ ui = ui, opening = opening, page = page })) end)
+    opt = opt or {}
+    K.try(
+        "scrub",
+        function()
+            UIManager:show(Scrub:new({
+                ui = ui,
+                page = opt.page,
+                opening = opt.opening,
+                dragging = opt.dragging,
+                drag_bar = opt.dragging and "bar" or nil,
+            }))
+        end
+    )
 end
 
 -- Swipe up from the bottom edge. Tapping there still opens KOReader's bottom menu, and the outer
@@ -644,7 +667,7 @@ end
 -- movement ("pan") too, so both have to be taken over.
 function M.setup(ui)
     local zones = {}
-    for _, ges in ipairs({ "swipe", "pan" }) do
+    for _i, ges in ipairs({ "swipe", "pan" }) do
         zones[#zones + 1] = {
             id = "comfort_scrub_" .. ges,
             ges = ges,
@@ -654,7 +677,7 @@ function M.setup(ui)
                 if event.direction ~= "north" or not K.on("scrub") or not K.get("scrub_swipe", true) then
                     return
                 end
-                M.show(ui, ges == "pan")
+                M.show(ui, { opening = ges == "pan" })
                 return true
             end,
         }

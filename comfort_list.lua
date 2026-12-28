@@ -1,6 +1,7 @@
 -- List: every highlight, note and bookmark in the book, filtered by colour, kind and words.
 -- Colours: tap several to see them together; none = all. KOReader's own list is one tap away (More).
 local K = require("comfort_kit")
+local Bar = require("comfort_bar")
 local Palette = require("comfort_palette")
 local Device = require("device")
 local Event = require("ui/event")
@@ -38,8 +39,12 @@ K.needs(
     "getCurrentPageNumber"
 )
 
-local KINDS =
-    { { "all", _("All") }, { "highlight", _("Highlights") }, { "note", _("Notes") }, { "bookmark", _("Bookmarks") } }
+local KINDS = {
+    { "all", _("All"), _("Highlights, notes and bookmarks together.") },
+    { "highlight", _("Highlights"), _("Only highlights without a note.") },
+    { "note", _("Notes"), _("Only highlights with a note.") },
+    { "bookmark", _("Bookmarks"), _("Only bookmarked pages.") },
+}
 local HEAD, KIND, DOTS, CHAP, NOTE = 60, 44, 54, 34, 25
 local SIDE, PAGE = 24, 52
 
@@ -135,7 +140,7 @@ function List:filter()
     local f, query = self.f, self.f.text and lower(self.f.text)
     local any_color = next(f.colors) == nil
     local kinds, counts, items = { all = 0, highlight = 0, note = 0, bookmark = 0 }, {}, {}
-    for _, entry in ipairs(self.entries) do
+    for _i, entry in ipairs(self.entries) do
         local color_ok = any_color or f.colors[entry.slot]
         local kind_ok = f.kind == "all" or f.kind == entry.kind
         if (color_ok or kind_ok) and query then
@@ -183,15 +188,15 @@ function List:rowHeight(i) -- one or two lines of text, plus the note
     return entry.lines * self.line + S(18) + (entry.a.note and S(NOTE) or 0)
 end
 function List:newChapter(i) return i == 1 or (self.items[i].a.chapter or "") ~= (self.items[i - 1].a.chapter or "") end
-function List:room() return self.dimen.h - S(HEAD) - S(KIND) - S(DOTS) - S(K.FOOT) end
+function List:room() return self.dimen.h - self.head_h - S(KIND) - S(DOTS) - S(K.FOOT) end
 function List:title()
     local names = {}
-    for _, p in ipairs(Palette.list) do
+    for _i, p in ipairs(Palette.list) do
         if self.f.colors[p.slot] then
             names[#names + 1] = Palette.name(self.ui.highlight, p.slot)
         end
     end
-    return #names > 0 and table.concat(names, ", ") or _("Highlights and bookmarks")
+    return #names > 0 and table.concat(names, ", ") or nil
 end
 
 function List:row(i)
@@ -254,33 +259,64 @@ function List:build()
     end
     local W, f = self.dimen.w, self.f
     local function line(h, left, right) return K.line(W, h, left, right) end
-    local head = line(
-        HEAD,
-        HorizontalGroup:new({
-            K.gap(SIDE),
-            K.text(self:title(), 20, { bold = true, max_width = W - S(SIDE + 3 * K.CELL + 24) }),
-        }),
-        HorizontalGroup:new({
-            K.iconButton("search", _("Find words in this list"), function() self:ask() end, { size = 22 }),
-            K.iconButton("more", _("KOReader's own list"), function() self:stock() end, { size = 22 }),
-            K.iconButton("close", _("Close"), function() self:onClose() end, { size = 22 }),
-            K.gap(10),
-        })
-    )
+    local tools = HorizontalGroup:new({ align = "center" })
+    local stock = K.iconButton("more", _("KOReader's own list"), function() self:stock() end, { size = 22 })
+    local head = Bar.icons(self.ui, "list", function(going)
+        self:onClose()
+        self.bm.comfort_filter = going and f or nil -- kept for the way back
+    end)
+    local icons = head
+    if icons then
+        if not f.text then
+            local opt = { bold = false, size = 14, pad = 12, vpad = 6, hint = _("Find words in this list") }
+            table.insert(tools, K.textButton(_("Find"), function() self:ask() end, opt))
+        end
+        table.insert(tools, stock)
+        table.insert(tools, K.gap(10))
+    end
+    head = head
+        or line(
+            HEAD,
+            HorizontalGroup:new({
+                K.gap(SIDE),
+                K.text(
+                    self:title() or _("Highlights and bookmarks"),
+                    20,
+                    { bold = true, max_width = W - S(SIDE + 3 * K.CELL + 24) }
+                ),
+            }),
+            HorizontalGroup:new({
+                K.iconButton("search", _("Find words in this list"), function() self:ask() end, { size = 22 }),
+                stock,
+                K.iconButton("close", _("Close"), function() self:onClose() end, { size = 22 }),
+                K.gap(10),
+            })
+        )
+
+    self.head_h = head:getSize().h
 
     local kinds = HorizontalGroup:new({ align = "center", K.gap(SIDE - 10) })
-    for _, k in ipairs(KINDS) do
+    for _i, k in ipairs(KINDS) do
         local on = f.kind == k[1]
         table.insert(
             kinds,
             K.textButton(k[2] .. " " .. self.kinds[k[1]], function()
                 f.kind = k[1]
                 self:refilter()
-            end, { filled = on, plain = not on, bold = on, size = 14, pad = 10, vpad = 6 })
+            end, {
+                filled = on,
+                plain = not on,
+                bold = on,
+                size = 14,
+                pad = 10,
+                vpad = 6,
+                hint = k[2],
+                help = k[3],
+            })
         )
     end
     if f.text then
-        local left = W - kinds:getSize().w - S(6 + 20 + 14)
+        local left = W - kinds:getSize().w - tools:getSize().w - S(6 + 20 + 14)
         kinds:resetLayout()
         table.insert(kinds, K.gap(6))
         table.insert(
@@ -288,12 +324,19 @@ function List:build()
             K.textButton("×  “" .. f.text .. "”", function()
                 f.text = nil
                 self:refilter()
-            end, { bold = false, size = 14, pad = 10, vpad = 6, max_width = left })
+            end, {
+                bold = false,
+                size = 14,
+                pad = 10,
+                vpad = 6,
+                max_width = left,
+                hint = _("Clear the words"),
+            })
         )
     end
 
     local slots, seen = {}, {}
-    for _, c in ipairs(K.colors) do
+    for _i, c in ipairs(K.colors) do
         slots[#slots + 1], seen[c] = c, true
     end
     for c in ffiUtil.orderedPairs(self.slots_used) do -- colours that are not on the bars, only if this book has them
@@ -303,14 +346,21 @@ function List:build()
     end
     local cell = math.max(S(K.CELL), math.min(S(92), math.floor((W - 2 * S(SIDE - 10)) / #slots)))
     local dots = HorizontalGroup:new({ align = "center", K.gap(SIDE - 10) })
-    for _, c in ipairs(slots) do
+    for _i, c in ipairs(slots) do
         local n = self.counts[c]
         table.insert(
             dots,
-            K.dot(self.ui.highlight, c, f.colors[c], function()
-                f.colors[c] = not f.colors[c] or nil
-                self:refilter()
-            end, cell > S(K.CELL + 12) and { w = cell - S(K.CELL), text = n and tostring(n) or "" })
+            K.dot(
+                self.ui.highlight,
+                c,
+                f.colors[c],
+                function()
+                    f.colors[c] = not f.colors[c] or nil
+                    self:refilter()
+                end,
+                _("Shows only this colour. Tap several to see them together."),
+                cell > S(K.CELL + 12) and { w = cell - S(K.CELL), text = n and tostring(n) or "" }
+            )
         )
     end
 
@@ -353,11 +403,11 @@ function List:build()
     local on_prev, on_next = function() self:onPrevPage() end, function() self:onNextPage() end
     self[1] = K.fullPage(self.dimen, {
         head,
-        line(KIND, kinds),
+        line(KIND, kinds, tools),
         line(DOTS, dots),
         body,
         VerticalSpan:new({ width = self:room() - used }),
-        K.pager(W, self.first, self.last, #self.items, on_prev, on_next),
+        K.pager(W, self.first, self.last, #self.items, on_prev, on_next, icons and self:title()),
     })
 end
 function List:from(i)
@@ -434,7 +484,7 @@ function List:edit(a)
             end
         end
     end
-    for _, c in ipairs(K.colors) do
+    for _i, c in ipairs(K.colors) do
         table.insert(
             row,
             K.dot(
@@ -449,7 +499,8 @@ function List:edit(a)
                         self.ui:handleEvent(Event:new("AnnotationsModified", { a }))
                     end
                     self:changed()
-                end)
+                end),
+                _("Changes the colour to this one.")
             )
         )
     end

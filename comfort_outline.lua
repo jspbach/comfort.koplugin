@@ -92,20 +92,20 @@ function Outline:pathTo(i)
 end
 
 -- "X", "12." or "§ 4": a title that says nothing by itself.
-local function isBare(title) return title == "" or title:find("^[%dIVXLCDMivxlcdm%.%s§]+$") ~= nil end
+function Outline.isBare(title) return title == "" or title:find("^[%dIVXLCDMivxlcdm%.%s§]+$") ~= nil end
 
 -- How a chapter with a bare title begins: `X`, "Prince Vasíli kept the promise…". Read once, when first shown.
 function Outline:opening(ui, i)
     local node = self.nodes[i]
     if node.opening == nil then
         node.opening = false
-        if node.children == 0 and node.xpointer and isBare(node.title) and ui.rolling then
+        if node.children == 0 and node.xpointer and Outline.isBare(node.title) and ui.rolling then
             local ok, text = pcall(function()
                 local doc = ui.document
                 local to = node.page < self.total and doc:getPageXPointer(node.page + 1)
                 return to and doc:getTextFromXPointers(node.xpointer, to)
             end)
-            text = ok and text and text:gsub("%s+", " "):gsub("^ ", "") or ""
+            text = ok and text and text:sub(1, 200):gsub("%s+", " "):gsub("^ ", "") or "" -- a page is 2,000 bytes; 52 are shown
             if node.title ~= "" and text:sub(1, #node.title) == node.title then
                 text = text:sub(#node.title + 1):gsub("^[%s%.]+", "")
             end

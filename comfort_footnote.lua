@@ -86,6 +86,7 @@ local function init(self)
     self.htmlwidget = body(math.floor(H * 0.36))
 
     local go = K.Tap:new({
+        hint = _("Go to note"),
         callback = function() self:onFollow() end,
         K.box(
             S(112),

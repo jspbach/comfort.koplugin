@@ -1,7 +1,7 @@
 # Look around the book
 
-**Swipe up from the bottom edge.** Start in the middle: the far left and right edges are left to KOReader.
-You can also use **Comfort → Look around the book**, or give "Look around the book" to any gesture in KOReader's gesture manager.
+**Tap the top or bottom of the page, then tap or drag the chapter bar.** Or swipe up from the bottom edge, starting
+in the middle: the far left and right edges are left to KOReader. You can also give "Look around the book" to any gesture in KOReader's gesture manager.
 
 ![Scrubber](../screenshots/scrubber.jpg)
 
@@ -24,7 +24,7 @@ Your place doesn't move until you choose.
 - **Tap the page** or **Go to 51**: go there.
 - **Back to 48**, **✕**, or a swipe down: stay where you were.
 
-The grid icon shows several pages at once; tap one to go there. The list icon, or a second swipe up, opens the [contents](Contents.md).
+The grid icon shows several pages at once; tap one to go there. The contents icon, or a second swipe up, opens the [contents](Contents.md).
 
 ## The return button
 

@@ -48,7 +48,7 @@ end
 
 local function remember(q)
     local r = { q }
-    for _, o in ipairs(K.get("recent", {})) do
+    for _i, o in ipairs(K.get("recent", {})) do
         if o ~= q and #r < 5 then
             r[#r + 1] = o
         end
@@ -87,7 +87,7 @@ local function find(search, text, whole, case)
                     return all
                 end
                 local function bare(s) return Utf8Proc.lowercase(s):gsub("^%p+", ""):gsub("%p+$", "") end
-                for _, i in ipairs(all) do
+                for _i, i in ipairs(all) do
                     if
                         bare((i.matched_word_prefix or "") .. i.matched_text .. (i.matched_word_suffix or ""))
                         == bare(text)
@@ -97,7 +97,7 @@ local function find(search, text, whole, case)
                 end
                 return out
             end
-            for _, i in ipairs(all) do
+            for _i, i in ipairs(all) do
                 if isWhole(i) then
                     out[#out + 1] = i
                 end
@@ -228,6 +228,7 @@ function Results:build()
         table.insert(
             body,
             K.Tap:new({
+                hint = _("Match"),
                 callback = function() self:pick(index) end,
                 VerticalGroup:new({
                     align = "left",
@@ -449,21 +450,21 @@ function Box:init()
             K.gap(4),
         }),
     })
-    local function pill(label, on, cb)
+    local function pill(name, label, on, cb)
         return K.textButton(
             label,
             cb,
-            { filled = on, border = on and K.BLACK or K.GREY, bold = on, size = 14, pad = 12, vpad = 6 }
+            { filled = on, border = on and K.BLACK or K.GREY, bold = on, size = 14, pad = 12, vpad = 6, hint = name }
         )
     end
     local function scope(id, label)
-        return pill(label, self.scope == id, function()
+        return pill(label, label, self.scope == id, function()
             self.scope = id
             self:rebuild()
         end)
     end
     local function toggle(key, default, label)
-        return pill((K.get(key, default) and "✓ " or "") .. label, K.get(key, default), function()
+        return pill(label, (K.get(key, default) and "✓ " or "") .. label, K.get(key, default), function()
             K.set(key, not K.get(key, default))
             self:rebuild()
         end)
@@ -502,11 +503,11 @@ function Box:init()
         local row, room =
             HorizontalGroup:new({ align = "center", K.gap(20), K.text(_("Recent"), 14, { color = K.GREY }), K.gap(6) }),
             W - S(110)
-        for _, q in ipairs(recent) do
+        for _i, q in ipairs(recent) do
             local b = K.textButton(q, function()
                 self.input:setText(q)
                 self:go()
-            end, { plain = true, bold = false, size = 15, pad = 9, vpad = 8 })
+            end, { plain = true, bold = false, size = 15, pad = 9, vpad = 8, hint = _("Recent search") })
             local w = b:getSize().w
             if w > room then
                 break

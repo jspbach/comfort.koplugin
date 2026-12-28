@@ -36,7 +36,7 @@ local function boxesOf(hl, index)
     if boxes and hl.ui.paging then
         local page = index and hl.ui.annotation.annotations[index].pos0.page or hl.selected_text.pos0.page
         local out = {}
-        for _, b in ipairs(boxes) do
+        for _i, b in ipairs(boxes) do
             out[#out + 1] = hl.view:pageToScreenTransform(page, b)
         end
         boxes = out
@@ -100,8 +100,8 @@ K.replace(ReaderHighlight, "onShowHighlightMenu", "highlight", function(orig, hl
         return i
     end
     local row = HorizontalGroup:new({ align = "center" })
-    for _, c in ipairs(K.colors) do
-        table.insert(row, K.dot(hl, c, false, function() save(c) end))
+    for _i, c in ipairs(K.colors) do
+        table.insert(row, K.dot(hl, c, false, function() save(c) end, _("Highlights the words in this colour.")))
     end
     table.insert(row, K.vline())
     table.insert(
@@ -150,14 +150,14 @@ K.replace(ReaderHighlight, "showHighlightNoteOrDialog", "highlight", function(or
     local boxes, card = boxesOf(hl, index), nil
     local function close() UIManager:close(card) end
     local row = HorizontalGroup:new({ align = "center" })
-    for _, c in ipairs(K.colors) do
+    for _i, c in ipairs(K.colors) do
         table.insert(
             row,
             K.dot(hl, c, item.color == c, function()
                 close()
                 K.set("last_color", c)
                 K.setColor(hl, index, c)
-            end)
+            end, _("Changes the highlight to this colour."))
         )
     end
     table.insert(row, K.vline())
@@ -250,7 +250,7 @@ K.replace(ReaderHighlight, "showHighlightNoteOrDialog", "highlight", function(or
                 close()
                 hl:editNote(index)
             end,
-            hint = _("Tap to edit"),
+            hint = _("Your note"),
             HorizontalGroup:new({ K.gap(12), text, K.gap(12) }),
         })
         content = VerticalGroup:new({ align = "center", K.vgap(12), note, K.vgap(10), K.hline(w), row })
