@@ -69,8 +69,8 @@ function Plain.read(text)
         local more = line:match("^    (.*)$")
         -- the start of a section: "[highlight 1]" gives "highlight 1"
         local name = line:match("^%[(.+)%]%s*$")
-        -- a setting: "size = 12" gives "size" and "12". Not a remark, "# size = 12".
-        local setting, json = line:match("^([^%s=#]+) = (.+)$")
+        -- a setting: "size = 12" gives "size" and "12". Not a remark, "# size = 12", and not a fact that begins with "=": "text: = 5 apples".
+        local setting, json = line:match("^([^%s=#]*[^%s=#:]) = (.+)$")
         -- a fact: "chapter: 3: The Whale" gives "chapter" and "3: The Whale". Not a remark, and not an indented line.
         local key, value = line:match("^([^%s:#][^:]*): (.*)$")
         if more and open_fact then

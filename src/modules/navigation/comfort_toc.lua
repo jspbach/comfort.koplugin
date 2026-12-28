@@ -636,9 +636,10 @@ function Contents:onTocTap(_args, gesture)
     return true
 end
 
+---@param _args any  not `_`, which is the function that translates
 ---@param gesture Gesture
 ---@return boolean
-function Contents:onTocHold(_, gesture)
+function Contents:onTocHold(_args, gesture)
     local i = self:rowAt(gesture.pos)
     if i and self:onArrow(i, gesture.pos) then
         Kit.explain(_("Arrow"), nil, Geom:new({ x = gesture.pos.x, y = gesture.pos.y, w = 1, h = scale(20) }))

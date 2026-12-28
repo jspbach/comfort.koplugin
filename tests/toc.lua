@@ -127,6 +127,13 @@ return function(D)
 
     ui.toc:onShowToc()
     D.w(0.5)
+    local arrow = 900 -- this book has no parts to open, so one row gets an arrow for the test
+    local _x, row_y, entry = at("Hark!")
+    window().texts[entry].arrow = arrow
+    D.g("hold", arrow + 5, row_y)
+    D.w(0.4)
+    ok("a long press on an arrow explains it", D.find("comfort_help") and window())
+    require("ui/uimanager"):close(D.find("comfort_help"))
     D.g("hold", 300, (select(2, at("Hark!"))))
     D.w(0.6)
     ok("hold looks first", D.find("comfort_scrub") and D.find("comfort_scrub").page == 218 and D.page() == 212)
