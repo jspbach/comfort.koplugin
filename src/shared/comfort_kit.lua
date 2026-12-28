@@ -31,6 +31,13 @@ local Screen = Device.screen
 ---A colour of KOReader's screen buffer: a grey (Color8) or a real colour (ColorRGB32).
 ---@alias Color any
 
+---A touch, as KOReader reports it.
+---@class Gesture
+---@field ges string            "tap", "hold", "pan", "swipe" and so on
+---@field pos Rectangle         where: for a drag, where the finger is now; for a swipe, where it began
+---@field relative? { x: number, y: number }  how far a drag has come, in pixels
+---@field direction? string     of a drag or a swipe: "north", "east", "northeast" and so on
+
 ---A rectangle on the screen, in pixels: KOReader's Geom.
 ---@class Rectangle
 ---@field x number
