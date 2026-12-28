@@ -3,22 +3,22 @@
 return function(D)
     local Event = require("ui/event")
     local UIManager = require("ui/uimanager")
-    local K = require("comfort_kit")
-    local Palette = require("comfort_palette")
+    local Kit = require("src/shared/comfort_kit")
+    local Palette = require("src/modules/marks/comfort_palette")
     local ui, ok = D.ui, D.ok
 
     -- run `open` with one of our building blocks broken
     local function broken(key, block, open)
-        local original = K[block]
-        K[block] = function() error("broken on purpose") end
+        local original = Kit[block]
+        Kit[block] = function() error("broken on purpose") end
         local alive, err = pcall(open)
         D.w(0.4)
-        K[block] = original
+        Kit[block] = original
         ok(key .. ": no error reaches KOReader", alive, err)
-        ok(key .. ": switched off", K.off[key], K.off[key])
+        ok(key .. ": switched off", Kit.off[key], Kit.off[key])
         ok(key .. ": something is still usable", D.top() ~= nil)
         D.closeAll()
-        K.off[key] = nil
+        Kit.off[key] = nil
         if ui.highlight.selected_text then
             ui.highlight:clear()
         end
@@ -27,7 +27,7 @@ return function(D)
 
     ok(
         "damaged palette settings are repaired",
-        #Palette.list == 9 and K.colors[1] == "green" and #K.colors == 1,
+        #Palette.list == 9 and Kit.colors[1] == "green" and #Kit.colors == 1,
         #Palette.list
     )
 
@@ -47,18 +47,20 @@ return function(D)
     broken("highlight", "iconButton", function() D.hold(300, 720, 900, 760) end)
     broken("search", "text", function() ui.search:onShowFulltextSearchInput() end)
 
-    if K.typographer then
+    if Kit.typographer then
         broken("type", "iconButton", function() ui:handleEvent(Event:new("ComfortType")) end)
-        local index = require("comfort_lessons").index
-        require("comfort_lessons").index = function() return { all = {}, by = {}, fonts = {}, name = {} } end
+        local index = require("src/modules/typographer/comfort_lessons").index
+        require("src/modules/typographer/comfort_lessons").index = function()
+            return { all = {}, by = {}, fonts = {}, name = {} }
+        end
         ui:handleEvent(Event:new("ComfortType"))
         D.w(0.4)
-        ok("type works without lessons", D.find("comfort_type") and not K.off.type, K.off.type)
+        ok("type works without lessons", D.find("comfort_type") and not Kit.off.type, Kit.off.type)
         D.find("comfort_type"):open("choose")
         D.w(0.3)
         D.shot("no_lessons")
         D.closeAll()
-        require("comfort_lessons").index = index
+        require("src/modules/typographer/comfort_lessons").index = index
     end
 
     -- a window that opens but cannot be drawn closes itself
@@ -68,15 +70,15 @@ return function(D)
     scrub.paintCard = function() error("cannot draw") end
     UIManager:setDirty(scrub, "ui")
     D.w(0.6)
-    ok("undrawable window closes", not D.find("comfort_scrub") and K.off.scrub)
-    K.off.scrub = nil
+    ok("undrawable window closes", not D.find("comfort_scrub") and Kit.off.scrub)
+    Kit.off.scrub = nil
 
     -- KOReader cannot make page pictures
     local thumbnail = ui.thumbnail.getPageThumbnail
     ui.thumbnail.getPageThumbnail = function(_, _, _, _, batch, callback) callback(nil, batch, true) end
     ui:handleEvent(Event:new("ComfortScrub"))
     D.w(0.5)
-    ok("scrubber works without pictures", D.find("comfort_scrub") and not K.off.scrub, K.off.scrub)
+    ok("scrubber works without pictures", D.find("comfort_scrub") and not Kit.off.scrub, Kit.off.scrub)
     D.closeAll()
     ui.thumbnail.getPageThumbnail = thumbnail
 
@@ -85,12 +87,12 @@ return function(D)
     ui.toc.toc, ui.toc.getTocTicksFlattened = {}, function() return {} end
     ui:handleEvent(Event:new("ComfortScrub"))
     D.w(0.5)
-    ok("scrubber works without contents", D.find("comfort_scrub") and not K.off.scrub, K.off.scrub)
+    ok("scrubber works without contents", D.find("comfort_scrub") and not Kit.off.scrub, Kit.off.scrub)
     D.shot("no_contents")
     D.closeAll()
     ui.toc:onShowToc()
     D.w(0.4)
-    ok("contents screen without contents", D.find("comfort_toc") and not K.off.toc, K.off.toc)
+    ok("contents screen without contents", D.find("comfort_toc") and not Kit.off.toc, Kit.off.toc)
     D.closeAll()
     ui.toc.toc, ui.toc.getTocTicksFlattened = toc, ticks
 

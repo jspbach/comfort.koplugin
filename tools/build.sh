@@ -11,10 +11,9 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VERSION=${1:-$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo development)}
 DIST=$ROOT/dist
 
-# What only the Typographer edition has. A new file for it goes in this list; everything else is in both.
+# What only the Typographer edition has: folders and files. Everything else is in both.
 TYPOGRAPHER=(
-    comfort_type.lua comfort_controls.lua comfort_looks.lua comfort_lessons.lua comfort_measure.lua comfort_rows.lua
-    icons/check.svg icons/info.svg lessons
+    src/modules/typographer src/icons/check.svg src/icons/info.svg lessons
 )
 for file in "${TYPOGRAPHER[@]}"; do
     [ -e "$ROOT/$file" ] || { echo "tools/build.sh lists $file, which doesn't exist" >&2; exit 1; }
@@ -32,9 +31,9 @@ build() { # edition, file name, title
             strays+="\"$file\", "
         done
     fi
-    (cd "$ROOT" && COPYFILE_DISABLE=1 tar cf - ${skip[@]+"${skip[@]}"} ./*.lua icons lessons LICENSE) | tar xf - -C "$plugin"
+    (cd "$ROOT" && COPYFILE_DISABLE=1 tar cf - --exclude=src/README.md --exclude="src/*/README.md" ${skip[@]+"${skip[@]}"} main.lua _meta.lua src lessons LICENSE) | tar xf - -C "$plugin"
     sed "s/fullname = _(\"Comfort\")/fullname = _(\"$3\")/" "$ROOT/_meta.lua" > "$plugin/_meta.lua"
-    cat > "$plugin/comfort_edition.lua" <<LUA
+    cat > "$plugin/src/config/comfort_edition.lua" <<LUA
 -- Written by tools/build.sh.
 return { id = "$1", version = "$VERSION", strays = { $strays} }
 LUA

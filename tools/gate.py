@@ -25,8 +25,8 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-LUA = sorted(p.name for p in ROOT.glob("*.lua"))
-code = {name: read(name) for name in LUA}
+LUA = {p.name: p for p in sorted([*ROOT.glob("*.lua"), *(ROOT / "src").rglob("*.lua")])}
+code = {name: path.read_text(encoding="utf-8") for name, path in LUA.items()}
 base = next((b for b in (sys.argv[1:] or ["origin/main", "main"]) if git("rev-parse", "--verify", "-q", b + "^{commit}")), None)
 if sys.argv[1:] and not base:
     sys.exit(f"gate: there is no {sys.argv[1]} in this repository")
@@ -36,9 +36,13 @@ at_base = lambda path: git("show", f"{base}:{path}") if base else None
 
 # ---- papers ---------------------------------------------------------------
 dev = read("docs/DEVELOPMENT.md")
-for name in LUA:
-    if name != "_meta.lua" and f"`{name}`" not in dev:
-        problems.append(f"{name} isn't in the table of files in docs/DEVELOPMENT.md")
+for name, path in LUA.items():
+    folder = path.parent.relative_to(ROOT)
+    if path.parent == ROOT:
+        if name not in ("main.lua", "_meta.lua"):
+            problems.append(f"{name} belongs in a folder of src/, not next to main.lua")
+    elif not (path.parent / "README.md").exists() or f"`{name}`" not in read(folder / "README.md"):
+        problems.append(f"{folder / name} isn't in the table of {folder}/README.md")
 runners = read("tests/run.sh") + read("tools/test.sh")
 for test in sorted(p.stem for p in (ROOT / "tests").glob("*.lua")):
     if test != "driver":
@@ -53,20 +57,31 @@ for page in ROOT.rglob("*.md"):
         if not (page.parent / link).exists():
             problems.append(f"{page.relative_to(ROOT)}: broken link to {link}")
 
+# ---- readable code ---------------------------------------------------------------
+marked = {(name, title.strip()) for name, text in code.items() for title in re.findall(r"^-- CORE: (.+)$", text, re.M)}
+listed = set(re.findall(r"^\| \[`([\w.]+)`\]\([^)]*\) \| ([^|]+?) \|", dev.split("### Where the logic is")[1].split("\n## ")[0], re.M))
+for name, title in sorted(marked - listed):
+    problems.append(f'"CORE: {title}" in {name} isn\'t in the table "Where the logic is" in docs/DEVELOPMENT.md')
+for name, title in sorted(listed - marked):
+    problems.append(f'docs/DEVELOPMENT.md says {name} has "CORE: {title}", but it hasn\'t')
+style = subprocess.run([sys.executable, str(ROOT / "tools/style.py")], capture_output=True, text=True)
+if style.returncode:
+    problems.append("the code doesn't explain itself everywhere: run python3 tools/style.py")
+
 # ---- the reader's data -------------------------------------------------------
-KEY = re.compile(r'K\.(?:set|get)\(\s*"([a-z_]+)"')
+KEY = re.compile(r'Kit\.(?:set|get)\(\s*"([a-z_]+)"')
 keys = {key for text in code.values() for key in KEY.findall(text)}
 known = set(re.findall(r"^    ([a-z_]+) = ", code["comfort_export.lua"], re.M))
-for key in sorted({k for text in code.values() for k in re.findall(r'K\.set\(\s*"([a-z_]+)"', text)} - known):
+for key in sorted({k for text in code.values() for k in re.findall(r'Kit\.set\(\s*"([a-z_]+)"', text)} - known):
     problems.append(f'setting "{key}": comfort_export.lua has it neither in MEANING nor in PRIVATE')
-traces = code["comfort_uninstall.lua"].split("local K = ")[0]
+traces = code["comfort_uninstall.lua"].split("local Kit = ")[0]
 for key in sorted({k for text in code.values() for k in re.findall(r'doc_settings:saveSetting\(\s*"(comfort_[a-z_]+)"', text)}):
     if key not in traces:
         problems.append(f'"{key}" is written into books, but the list at the top of comfort_uninstall.lua doesn\'t know it')
 if base:
     old = {}
-    for name in (git("ls-tree", "--name-only", base) or "").split():
-        if name.endswith(".lua"):
+    for name in (git("ls-tree", "-r", "--name-only", base) or "").split():
+        if name.endswith(".lua") and not name.startswith("tests/"):
             for key in KEY.findall(at_base(name) or ""):
                 old[key] = name
     for key in sorted(set(old) - keys):

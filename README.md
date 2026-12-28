@@ -36,6 +36,13 @@ You, if you **mark books in colour and want to find those marks again.**
 
 It's **probably not for you** if you want to restyle KOReader itself: themes, colours, backgrounds. Other plugins do that well.
 
+## Made to my taste
+
+I made this plugin for myself first and foremost, for the way I like to read, and to my own taste. Where a design had to choose, it chose
+what I prefer. I'm sharing it so that others can use it too, or take inspiration from it for something of their own.
+
+If it suits you, wonderful. If only half of it does, every part can be switched off, and the code is yours to change.
+
 ## For the everyday typographer
 
 *This is the Typographer edition.*

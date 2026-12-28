@@ -1,182 +1,71 @@
 # Roadmap
 
-Where Comfort is going, and what is known to need work. Contributions are welcome: see [CONTRIBUTING.md](../CONTRIBUTING.md). If you'd like to work on something here,
-please open an issue first, so that nobody does it twice.
+What comes next, in this order. There are no dates. Everything here keeps the [charter](../README.md#the-charter).
 
-The roadmap shows direction and order. It doesn't promise dates, and everything on it has to keep the [charter](../README.md#the-charter).
+Want to work on something? [Open an issue](https://github.com/jspbach/comfort.koplugin/issues) first, so that nobody does it twice. An item gets its full plan there, when its turn comes.
 
-## At a glance
+## Before v1.0.0
 
-```mermaid
-flowchart LR
-    subgraph fix["Ready to start"]
-        direction TB
-        f1["Import keeps newer settings"]
-        f2["Discard interrupted exports"]
-        f3["Uninstall screen shows progress"]
-        f1 ~~~ f2 ~~~ f3
-    end
-    subgraph plan["Planned"]
-        direction TB
-        p1["Typographer as a module"]
-        p2["Internationalization"]
-        p3["Monochrome builds"]
-        p1 ~~~ p2 ~~~ p3
-    end
-    subgraph help["Help wanted, any time"]
-        direction TB
-        h1["Tests on e-readers"]
-        h2["Font histories with sources"]
-        h3["Advice for other scripts"]
-        h1 ~~~ h2 ~~~ h3
-    end
-    fix ~~~ plan ~~~ help
-```
+1. **Quicker checks.** One command, `./dev check`, runs what a change needs, on Linux and Mac. On GitHub the quick tests run first, and one failure doesn't hide the others.
+2. **No gesture can close KOReader.** An error in a tap on a button is caught. In a long press, a swipe, a drag or a touch zone it isn't. Tests that fail come first, then one wrapper for all of them in `comfort_kit.lua`.
+3. **No export overwrites another.** Books named "X", "X" and "X (2)" end up sharing a file. See `fileName` in `comfort_export.lua`.
+4. **Import says what it replaces.** Settings and colour names changed since the export are lost, and the screen doesn't say so.
+5. **Start-up time, measured** on an e-reader. If comments slow it down, the build leaves them out.
+6. **Shorter file names.** One folder, `src/comfort/`, replaces the `comfort_` on every file. Our name has to stay in the path, because KOReader's plugins share one Lua program and equal paths clash. Names stored in books and settings never change.
 
-| Item | Kind | Readers will notice | Depends on |
-|---|---|---|---|
-| [Known issues](#known-issues) | Fixes | Safer export and import | |
-| [Typographer as a module](#typographer-as-a-module) | Maintenance | Nothing | |
-| [Internationalization](#internationalization) | Feature | Comfort in their own language | Easier after the module |
-| [Monochrome builds](#monochrome-builds) | New builds | A version made for black-and-white screens | The module |
+## After v1.0.0
 
-### Suggested order
+### Highlights
 
-```mermaid
-flowchart LR
-    A["Known issues"] --> B["Typographer<br/>as a module"]
-    B --> C["Internationalization"]
-    B --> D["Monochrome builds"]
-```
+- **Edit in the list.** A row opens in place, with the whole passage, its note, and every colour by name. One tap changes the colour, and the list stays where it is.
+- **Remember the first colour.** "Plot that became Motif" is worth knowing. The first colour is kept once, in one extra field. Ships with editing in the list, or before it.
+- **Starter sets.** A few optional sets of colour names, so that nobody has to invent nine. Names a reader has given are never replaced without asking.
+- **Meaning without colour.** On a black-and-white screen, names and small symbols do the work of colours. Only the display changes.
+- **Second look.** Sort a book's highlights into colours in a computer's browser, over a USB cable. Nothing goes online, no port is opened, and the file that comes back can only change colours.
 
-The module comes early because both larger projects touch the same files and the same build script. Internationalization and the monochrome builds are independent of each
-other and can be done in either order.
+### Reading
 
-## Planned
+- **Selection handles.** Drag either end of a selection that is a word off. Needs item 2, and an early test on a real E Ink screen. The idea comes from [Page Scrubber](https://github.com/lautaroelkin/page_scrubber.koplugin), which credits FingerTips.
+- **Scrubber grids.** 2×2, with pages large enough to recognise, beside today's 3×2. 3×3 only on large screens, such as a Scribe.
+- **Steadier scrolling.** One swipe moves a list by one predictable step, however fast it is.
+- **A clearer font screen** in the Typographer edition. Pictures first, then code.
 
-### Typographer as a module
+### Underneath
 
-The Typographer edition shares one folder with everything else, and a list in `tools/build.sh` decides which files belong to it. As the project grows, that makes it harder to see
-what depends on what. The goal is to give it a folder and an entry point of its own.
-
-It remains part of this repository and is still bundled into the Typographer build. It is closely tied to the reading bar, the shared interface components and the settings, so it isn't
-meant to become a separate plugin.
-
-```mermaid
-flowchart TB
-    subgraph repo["One repository"]
-        core["Core<br/>reading bar, contents, highlights,<br/>dictionary, search, your data"]
-        typo["Typographer module<br/>looks, type settings,<br/>lessons, font cards"]
-        typo -- "uses a small, documented interface" --> core
-    end
-    core --> n["Comfort"]
-    core --> t["Comfort, Typographer edition"]
-    typo --> t
-```
-
-**Scope**
-
-- Move the Typographer's code, lessons and icons into one folder.
-- Let the core know the module through a single entry point, and never the other way round.
-- Divide `comfort_type.lua`, at about 1,500 lines the largest file, into the window, Type, Looks, and fonts and lessons.
-- Build by folder instead of by a list of files.
-
-**Done when**
-
-- [ ] The core runs, and passes its tests, with the module's folder removed.
-- [ ] Both builds behave exactly as before, and the existing tests pass without changes to what they check.
-- [ ] Updating from every earlier release, and switching editions in both directions, still works.
-
-### Internationalization
-
-Comfort's interface and lessons are in English. This release makes them translatable and gives translators a simple way to contribute.
-
-**Scope**
-
-- **Interface:** a translation catalogue of Comfort's own, so that its texts no longer depend on the words KOReader happens to have.
-- **Lessons and font cards:** a folder for each language. A text that hasn't been translated appears in English.
-- **Layout:** room for longer words, and screens that work in right-to-left languages.
-- **Contributors:** a guide for translators, and a check that reports missing and outdated translations.
-
-**Done when**
-
-- [ ] No screen mixes languages: a language is either offered or it isn't.
-- [ ] At least one complete translation, reviewed by a native speaker, shows that the process works.
-- [ ] Screens have been checked in one language with long words and one that runs from right to left.
-- [ ] Exports made in any language can be imported in any other. The field names of the export format stay in English.
-
-**Open question:** which languages come first? If you'd like to translate or review, please open an issue.
-
-### Monochrome builds
-
-Colour is useful on a colour screen and gets in the way on a black-and-white one, where different colours turn into similar greys. A monochrome build leaves out everything that depends on
-colour. One choice remains: how dark a highlight is.
-
-Together with the two editions, this makes four builds from one source:
-
-| | **Colour** | **Monochrome** |
-|---|---|---|
-| **Comfort** | Available | Planned |
-| **Typographer edition** | Available | Planned |
-
-```mermaid
-flowchart LR
-    cm["Comfort<br/>Monochrome"] -- "+ colour" --> c["Comfort"]
-    cm -- "+ Typographer" --> tm["Typographer<br/>Monochrome"]
-    c -- "+ Typographer" --> t["Typographer"]
-    tm -- "+ colour" --> t
-```
-
-| Feature | In the monochrome builds |
-|---|---|
-| Highlights | Grey, in a strength the reader chooses |
-| Highlight colours screen | Replaced by the strength of the grey |
-| Coloured bookmarks | The same flag, in black |
-| List | Filters by kind and words, without colours |
-| Marks in the contents, reading bar and scrubber | Shown in black or grey |
-
-**Done when**
-
-- [ ] Highlights made in colour stay in the book unchanged, are shown in grey, and have their colours back after switching to a colour build.
-- [ ] Export and import keep colour information, also when they run in a monochrome build.
-- [ ] Switching between any two of the four builds loses no settings and leaves no traces.
-- [ ] All four builds are built and tested automatically.
-- [ ] The download page makes it easy to choose the right one.
+- **Typographer as a module.** One entry point, so that the core runs with its folder removed. It stays in this repository.
+- **Translations.** A catalogue for the interface, and a folder of lessons for each language. A language is offered only when no screen mixes it with English.
+- **One way to override KOReader.** Ten functions are still replaced by hand. Two have no protection: `addCurrentLocationToStack` and `popFromLocationStack` in `comfort_pin.lua`.
+- **Shorter functions.** Those over 60 lines are divided into named steps, and `tools/style.py` reports new ones.
+- **Easier bug reports.** An issue form asks for the device, both versions and the log.
 
 ## Known issues
 
-### Importing an export replaces newer settings
+Good places to start. Files are in `src/`.
 
-- **What happens:** settings, colour names and the type settings of books return to what the export contains, even if they were changed after it was made.
-  Highlights, notes and bookmarks are not affected. The text on the import screen doesn't make this clear.
-- **Where:** `settings()`, `again()` and `closedBook()` in `comfort_import.lua`.
-- **Possible solutions:** fill in only what is missing, or ask when the two differ.
-- **Test:** in `tests/comeback.lua`, change a colour name after exporting, import, and check that the newer name is not lost silently.
+| What happens | Where |
+|---|---|
+| An interrupted export is offered as a complete one | `Export.run` in `comfort_export.lua`: write `settings.txt` last |
+| The uninstall screen may open slowly with many books | `anyMarks` in `comfort_uninstall.lua` |
+| In the scrubber's grid, the first tap on the arrow goes one page, not a whole grid | `Scrub:buildButtons` in `comfort_scrub.lua`: `per_grid` isn't set yet |
+| Hyphenation limits can't be stepped back to "Auto" | `comfort_controls.lua`: `i == 1 and false or nil` is always `nil` |
+| After importing into a PDF, the edge of a highlight may not move | `addMissing` in `comfort_import.lua`: the export has no boxes |
+| A reader's own font card is added instead of replacing ours, and a group without a sample line causes an error | `comfort_lessons.lua`, `Pages.which` in `comfort_type.lua` |
+| A repeated search may open its list at the old place | `comfort_first` in `comfort_search.lua` |
+| Search stops at 5,000 matches, or 20,000 for whole words, without saying so | `comfort_search.lua` |
+| Chapters and bookmarks in Chinese and Japanese show no opening words | `Outline:opening` in `comfort_outline.lua`, `comfort_list.lua` |
+| Some pale dictionary colours stay pale, and `rgb()` colours all become one grey | `readable` in `comfort_typeset.lua` |
+| Dictionary names that begin with a curly quote, or end in "Ó" or "À", lose part of a letter | `shortName` in `comfort_typeset.lua` |
 
-### An interrupted export is offered as a complete one
+**To check on E Ink:** do menus leave faint traces when they close? Look at the refresh modes passed to `UIManager:setDirty` and `UIManager:show`.
 
-- **What happens:** if writing fails partway, for example because storage is full, the unfinished folder remains and appears in *Bring back an export*. Uninstalling
-  stops when its export fails, so no data is lost.
-- **Where:** `Export.run` in `comfort_export.lua` writes `settings.txt` first, and `Import.found` accepts any folder that contains it. Copying to `originals/` isn't
-  checked.
-- **Possible solution:** write `settings.txt` last, and remove the folder on failure. The export format stays the same.
-- **Test:** in `tests/uninstall.lua`, make `util.writeToFile` fail for a file in `books/`, and check that no new export is listed.
+## Not planned
 
-### Mixed languages when KOReader isn't in English
+- **More editions.** Two are enough. Anything else is a part with a switch, or adapts by itself.
+- **A list of highlights from all books.** [Annotations Viewer](https://github.com/xblain/annotationsviewer.koplugin) does that.
+- **Second look over Wi-Fi,** reminders, or several colours on one highlight.
 
-- **What happens:** Comfort is written in English but looks up translations in KOReader, which has only some of its words. The result is a mixture.
-- **Solution:** planned as part of [Internationalization](#internationalization).
+## Help wanted, any time
 
-### The uninstall screen may open slowly with a large library
-
-- **What happens:** it looks for coloured bookmarks in every book before it opens. This takes about 50 ms for 1,000 books on a desktop computer and hasn't been measured on
-  an e-reader.
-- **Where:** `anyMarks` in `comfort_uninstall.lua`.
-- **Possible solution:** show a message while it searches.
-
-## Help wanted
-
-- **Testing on e-readers.** Most testing is done on KOReader's desktop build. Reports from Kindle, Kobo, PocketBook and Android devices are welcome, in particular about speed.
-- **Checking the font histories.** Makers and licences on the font cards come from Google Fonts' records. Dates and stories haven't been verified against sources. Corrections with a
-  source are very welcome; see [lessons/README.md](../lessons/README.md#who-wrote-it).
-- **Reading in other scripts.** The advice for Arabic, Indian, Southeast Asian and East Asian scripts would benefit from people who read them every day.
+- **Try it on your e-reader** and tell us what is slow.
+- **Check a font's history** against a source. See [who wrote them](../lessons/README.md#who-wrote-it).
+- **Advice for other scripts** from people who read Arabic, Indian, Southeast Asian or East Asian scripts every day.

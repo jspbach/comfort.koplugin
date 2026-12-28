@@ -2,7 +2,7 @@
 return function(D)
     local Event = require("ui/event")
     local UIManager = require("ui/uimanager")
-    local K = require("comfort_kit")
+    local Kit = require("src/shared/comfort_kit")
     local ui, ok, press = D.ui, D.ok, D.press
     local function bar() return D.find("comfort_bar") end
     local function open()
@@ -76,7 +76,7 @@ return function(D)
     D.closeAll()
     press(D.named(open(), "Text and page"))
     local type_open = D.find("comfort_type")
-    if not require("comfort_kit").typographer then -- KOReader's own panel
+    if not require("src/shared/comfort_kit").typographer then -- KOReader's own panel
         type_open = ui.config.config_dialog
     end
     ok("text settings", type_open and not bar())
@@ -151,7 +151,7 @@ return function(D)
     D.w(0.4)
 
     -- nothing without words: every button on every screen has a name and a line of help, or a hold action
-    local Help, mute = require("comfort_help"), {}
+    local Help, mute = require("src/config/comfort_help"), {}
     local function audit(name, window)
         if not window then
             return ok("audit: " .. name .. " opens", false)
@@ -183,14 +183,14 @@ return function(D)
     D.w(0.4)
     D.find("comfort_scrub"):move(230)
     audit("scrubber", D.find("comfort_scrub"))
-    require("comfort_palette").show(ui)
+    require("src/modules/marks/comfort_palette").show(ui)
     D.w(0.3)
     audit("colours", D.find("comfort_card"))
-    require("comfort_palette").show(ui)
+    require("src/modules/marks/comfort_palette").show(ui)
     D.w(0.3)
     press(D.named(D.find("comfort_card"), "Change this colour"))
     audit("one colour", D.find("comfort_card"))
-    K.set("recent", { "whale" })
+    Kit.set("recent", { "whale" })
     ui.search:onShowFulltextSearchInput()
     D.w(0.4)
     audit("search box", D.find("comfort_search"))
@@ -219,7 +219,7 @@ return function(D)
     D.closeAll()
 
     -- switched off: KOReader's menu, and the old headers
-    K.set("bar", false)
+    Kit.set("bar", false)
     D.tap(632, 60)
     ok("off: KOReader's menu", ui.menu.menu_container and not bar())
     ui.menu:onTapCloseMenu()
@@ -229,13 +229,13 @@ return function(D)
     ok("off: contents with its own header", D.named(D.find("comfort_toc"), "Look around the book"))
     D.shot("contents_off")
     D.closeAll()
-    K.set("bar", true)
+    Kit.set("bar", true)
 
     -- the light, on a clock: opening must feel like nothing
     local time = require("ui/time")
     local start, n = time.now(), 20
     for _ = 1, n do
-        require("comfort_bar").show(ui)
+        require("src/modules/navigation/comfort_bar").show(ui)
         UIManager:forceRePaint()
         D.closeAll()
     end

@@ -140,7 +140,7 @@ return function(D)
     end
     ok("only swipe and pan", taken.swipe and taken.pan and not taken.tap)
     -- palette: order, names, codes
-    local P = require("comfort_palette")
+    local P = require("src/modules/marks/comfort_palette")
     go(189)
     P.show(ui)
     D.w(0.5)
@@ -161,13 +161,13 @@ return function(D)
     press(labelled(D.find("comfort_card"), "Reset"))
     ok("reset", P.code(ui.highlight, "orange") == "#FF8800", P.code(ui.highlight, "orange"))
     press(named(D.find("comfort_card"), "Done"))
-    local K = require("comfort_kit")
-    local first = K.colors[1]
+    local Kit = require("src/shared/comfort_kit")
+    local first = Kit.colors[1]
     press(named(D.find("comfort_card"), "Move up"))
-    ok("order", K.colors[2] == first)
-    local cnt = #K.colors
+    ok("order", Kit.colors[2] == first)
+    local cnt = #Kit.colors
     press(labelled(D.find("comfort_card"), "On bar"))
-    ok("hidden", #K.colors == cnt - 1)
+    ok("hidden", #Kit.colors == cnt - 1)
     D.shot("pal3")
     press(labelled(D.find("comfort_card"), "Reset all"))
     D.w(0.4)

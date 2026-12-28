@@ -33,7 +33,7 @@ fi
 
 if [ $# -eq 0 ]; then
     set -- parts list scrub toc bar dict faults missing
-    [ ! -e "$PLUGIN/comfort_type.lua" ] || set -- "$@" type # the Typographer edition
+    [ ! -e "$PLUGIN/src/modules/typographer" ] || set -- "$@" type # the Typographer edition
 fi
 failed=0
 for scenario in "$@"; do
@@ -45,7 +45,7 @@ for scenario in "$@"; do
     mkdir -p "$run/home/patches" "$run/home/plugins/comfort.koplugin" "$run/out"
     cp "$HERE/driver.lua" "$run/home/patches/2-comfort-driver.lua"
     : > "$run/out/log.txt"
-    for part in "$PLUGIN"/*.lua "$PLUGIN/icons" "$PLUGIN/lessons"; do
+    for part in "$PLUGIN"/*.lua "$PLUGIN/src" "$PLUGIN/icons" "$PLUGIN/lessons"; do # icons: before 1.0.0
         [ ! -e "$part" ] || cp -r "$part" "$run/home/plugins/comfort.koplugin/"
     done
     [ -e "$run/test.epub" ] || cp "$BOOK" "$run/test.epub"

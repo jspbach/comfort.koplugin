@@ -1,6 +1,6 @@
 -- Dictionary entries: readable colours, safe text, short names, and no stylesheet that leaks.
 return function(is)
-    local Typeset = require("comfort_typeset")
+    local Typeset = require("src/modules/dictionary/comfort_typeset")
     is("pale grey becomes dark", Typeset.readable("#CCC"), "#444444")
     is("black stays black", Typeset.readable("#000000"), "#000000")
     is("a dark colour keeps itself", Typeset.readable("#800000"), "#800000")
