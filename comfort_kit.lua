@@ -15,6 +15,7 @@ local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
 local OverlapGroup = require("ui/widget/overlapgroup")
 local RightContainer = require("ui/widget/container/rightcontainer")
+local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -29,6 +30,9 @@ local K = {}
 K.dir = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$")
 function K.S(n) return Screen:scaleBySize(n) end
 local S = K.S
+
+K.edition = require("comfort_edition")
+K.typographer = K.edition.id == "typographer"
 
 K.WHITE, K.BLACK = Blitbuffer.COLOR_WHITE, Blitbuffer.COLOR_BLACK
 K.GREY, K.HAIR =
@@ -50,6 +54,9 @@ function K.get(key, default)
     return t[key]
 end
 function K.set(key, value)
+    if K.gone then -- uninstalled a moment ago: leave no new trace
+        return
+    end
     local t = settings()
     t[key] = value
     G_reader_settings:saveSetting("comfort", t)
@@ -73,7 +80,7 @@ function K.fail(key, err)
     K.off[key] = tostring(err)
     logger.warn("Comfort:", key, "is off until restart:", err)
 end
-function K.on(key) return not K.off[key] and K.get(key, true) end
+function K.on(key) return not K.gone and not K.off[key] and K.get(key, true) end
 -- Run f; on error switch the part off. Returns ok, results.
 function K.try(key, f, ...)
     local res = { pcall(f, ...) }
@@ -150,6 +157,7 @@ function K.text(text, size, opt)
         bold = opt.bold or false,
         fgcolor = opt.color or K.BLACK,
         max_width = opt.max_width,
+        auto_para_direction = opt.auto_direction,
     })
 end
 
@@ -173,7 +181,7 @@ end
 -- Where the reader left colour: { page, slot, color } in page order, each colour once per page.
 function K.marks(ui)
     local marks, seen = {}, {}
-    for _, a in ipairs(ui.annotation.annotations) do
+    for _i, a in ipairs(ui.annotation.annotations) do
         local slot = a.drawer and (a.color or ui.view.highlight.saved_color) or a.comfort_color or "none"
         local page = ui.bookmark:getBookmarkPageNumber(a)
         if page and not seen[page .. slot] then
@@ -197,9 +205,10 @@ function K.marksWithin(marks, first, last)
 end
 -- The page number a reader expects: the printed one if the book has it and KOReader shows it.
 function K.pageLabel(ui, page)
-    local ok, label = pcall(
-        function() return ui.annotation:getPageRef(ui.rolling and ui.document:getPageXPointer(page) or page, page) end
-    )
+    local ok, label = pcall(function()
+        local printed = ui.pagemap and ui.pagemap:wantsPageLabels() -- only then is the exact place needed: it is slow
+        return ui.annotation:getPageRef(printed and ui.document:getPageXPointer(page) or page, page)
+    end)
     return tostring(ok and label or page)
 end
 function K.pageText(ui, page) return T(_("Page %1"), K.pageLabel(ui, page)) end
@@ -237,8 +246,37 @@ function K.icon(name, size)
     })
 end
 
--- Anything tappable. Hold shows `hint` when there is no hold action, so icons are never a riddle.
-local Tap = InputContainer:extend({ callback = nil, hold_callback = nil, hint = nil })
+-- Paint a rectangle in a grey or in a real colour.
+function K.fill(bb, x, y, w, h, color)
+    if Blitbuffer.isColor8(color) then
+        bb:paintRect(x, y, w, h, color)
+    else
+        bb:paintRectRGB32(x, y, w, h, color)
+    end
+end
+
+-- Say what something is and what it does, in a card beside it. The words come from comfort_help.lua unless given.
+function K.explain(name, help, dimen)
+    help = help or require("comfort_help")[name]
+    if not help then
+        return
+    end
+    K.try("help", function()
+        local face, card = K.ui(15), nil
+        local text =
+            VerticalGroup:new({ align = "left", K.vgap(8), K.text(name, 17, { bold = true, max_width = S(290) }) })
+        table.insert(text, K.vgap(3))
+        table.insert(text, TextBoxWidget:new({ text = help, face = face, width = S(290), line_height = 0.3 }))
+        table.insert(text, K.vgap(9))
+        local frame = K.card(text, { pad = 14 })
+        local x, y = K.near(frame, { dimen })
+        card = K.Float:new({ name = "comfort_help", part = "help", frame = frame, x = x, y = y, on_tap = true })
+        UIManager:show(card)
+    end)
+end
+
+-- Anything tappable. Holding it explains it (`hint` = its name), unless it has a hold action of its own.
+local Tap = InputContainer:extend({ callback = nil, hold_callback = nil, hint = nil, help = nil })
 function Tap:init()
     self.dimen = Geom:new(self[1]:getSize())
     local range = function() return self.dimen end
@@ -264,7 +302,7 @@ function Tap:onHoldIt()
     if self.hold_callback then
         self.hold_callback()
     elseif self.hint then
-        UIManager:show(require("ui/widget/notification"):new({ text = self.hint }))
+        K.explain(self.hint, self.help, self.dimen)
     end
     return true
 end
@@ -277,6 +315,7 @@ function K.iconButton(name, hint, callback, opt)
         callback = callback,
         hold_callback = opt.hold,
         hint = hint,
+        help = opt.help,
         K.box(S(opt.w or K.CELL), S(opt.h or K.CELL), K.icon(name, opt.size)),
     })
 end
@@ -285,6 +324,8 @@ function K.textButton(text, callback, opt) -- filled = the one main action on a 
     return Tap:new({
         callback = callback,
         hold_callback = opt.hold,
+        hint = opt.hint or text,
+        help = opt.help,
         FrameContainer:new({
             background = opt.filled and K.BLACK or K.WHITE,
             color = opt.border or K.BLACK,
@@ -344,8 +385,11 @@ end
 
 -- The bottom line of a list: arrows only where there is something to go to.
 K.FOOT = 52
-function K.pager(w, first, last, total, on_prev, on_next)
+function K.pager(w, first, last, total, on_prev, on_next, label)
     local text = first == last and T(_("%1 of %2"), first, total) or T(_("%1–%2 of %3"), first, last, total)
+    if label then
+        text = label .. "  ·  " .. text
+    end
     return K.line(
         w,
         K.FOOT,
@@ -354,10 +398,10 @@ function K.pager(w, first, last, total, on_prev, on_next)
             first > 1 and K.iconButton("prev", _("Earlier"), on_prev, { w = 90 }) or K.gap(90),
         }),
         HorizontalGroup:new({
-            last < total and K.iconButton("next", _("Later"), on_next, { w = 90 }) or K.gap(90),
+            last < total and K.iconButton("next", _("Next"), on_next, { w = 90 }) or K.gap(90),
             K.gap(12),
         }),
-        total > 0 and K.text(text, 15, { color = K.GREY }) or nil
+        total > 0 and K.text(text, 15, { color = K.GREY, max_width = w - 2 * S(102) }) or nil
     )
 end
 
@@ -417,10 +461,10 @@ function Spot:paintTo(bb, x, y)
 end
 function K.spot(color, size) return Spot:new({ color = color, size = size }) end
 
--- A menu of plain lines in a card: rows = { { text, callback, enabled } }.
+-- A menu of plain lines in a card: rows = { { text, callback, enabled, help } }.
 function K.menuCard(rows, width, close)
     local w, group = S(width or 210), VerticalGroup:new({ align = "left" })
-    for _, row in ipairs(rows) do
+    for _i, row in ipairs(rows) do
         if #group > 0 then
             table.insert(group, K.hline(w))
         end
@@ -429,6 +473,8 @@ function K.menuCard(rows, width, close)
         table.insert(
             group,
             K.Tap:new({
+                hint = row[1],
+                help = row[4],
                 callback = enabled and function()
                     close()
                     row[2]()
@@ -440,8 +486,9 @@ function K.menuCard(rows, width, close)
     return K.card(group, { pad = 4 })
 end
 
--- A highlight colour. label = { w, text } puts a number beside it. Without a callback it is just a picture.
-function K.dot(hl, slot, ring, callback, label)
+-- A highlight colour. `help` = what tapping it does. label = { w, text } puts a number beside it.
+-- Without a callback it is just a picture.
+function K.dot(hl, slot, ring, callback, help, label)
     local dot = Dot:new({ hl = hl, color = slot, ring = ring })
     if label then
         dot = HorizontalGroup:new({
@@ -457,11 +504,16 @@ function K.dot(hl, slot, ring, callback, label)
         return dot
     end
     local name = slot == "none" and _("No colour") or require("comfort_palette").name(hl, slot)
-    return Tap:new({ callback = callback, hint = name, dot })
+    return Tap:new({ callback = callback, hint = name, help = help, dot })
 end
 -- A dot for a colour code that is not a slot yet.
 function K.swatch(code, ring, callback)
-    return Tap:new({ callback = callback, hint = code, Dot:new({ code = code, ring = ring, size = 30 }) })
+    return Tap:new({
+        callback = callback,
+        hint = code,
+        help = _("Tap to use this shade."),
+        Dot:new({ code = code, ring = ring, size = 30 }),
+    })
 end
 
 function K.card(child, opt)
@@ -502,7 +554,7 @@ function Sheet:paintTo(bb, x, y)
 end
 K.Sheet = Sheet
 
--- A floating window: `frame` at x,y; tapping outside calls on_dismiss.
+-- A floating window: `frame` at x,y; tapping outside calls on_dismiss. on_tap = tapping inside closes it too.
 local Float = InputContainer:extend({ name = "comfort_card", frame = nil, x = 0, y = 0, on_dismiss = nil })
 function Float:init()
     local s = self.frame:getSize()
@@ -533,7 +585,7 @@ function Float:onClose()
     return true
 end
 function Float:onTapOut(_, ges)
-    if ges.pos:notIntersectWith(self.region) then
+    if self.on_tap or ges.pos:notIntersectWith(self.region) then
         self:onClose()
     end
     return true
@@ -553,7 +605,7 @@ function K.near(frame, boxes)
     local x, y = math.floor((W - s.w) / 2), H - s.h - S(24)
     if boxes and #boxes > 0 then
         local top, bottom, l, r = H, 0, W, 0
-        for _, b in ipairs(boxes) do
+        for _i, b in ipairs(boxes) do
             top, bottom = math.min(top, b.y), math.max(bottom, b.y + b.h)
             l, r = math.min(l, b.x), math.max(r, b.x + b.w)
         end

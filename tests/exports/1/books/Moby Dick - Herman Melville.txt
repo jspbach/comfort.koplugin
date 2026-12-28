@@ -1,0 +1,94 @@
+[book]
+# Comfort export, format 1. Plain text, UTF-8. READ ME.txt says how to read it.
+title: Moby Dick
+authors: Herman Melville
+series: The Guardian’s Best 100 Novels in English (2015)
+language: en-US
+identifiers: https://standardebooks.org/ebooks/herman-melville/moby-dick
+file: /mnt/us/books/Moby Dick.epub
+fingerprint: 2c715dafc88cd1c7052f172cd60cca88
+pages: 616
+read: 9.7%
+status: reading
+
+[bookmark 1]
+colour: Orange
+colour code: #FF8800
+KOReader colour: orange
+chapter: VIII: The Pulpit
+page: 60 of 616
+date: 2026-12-28 09:26:19
+before: pulpit without a stairs, substituting a perpendicular side ladder, like those used in mounting a ship from a boat at sea. The wife of a whaling captain had provided the chapel with a handsome pair of red worsted man-
+text: in VIII: The Pulpit
+after: ropes for this ladder, which, being itself nicely headed, and stained with a mahogany colour, the whole contrivance, considering what manner of chapel it was, seemed by no means in bad taste. Halting for an instant at the foot of
+start: /body/DocFragment[3]/body/p[99]/text().7
+
+[highlight 1]
+colour: Mine
+colour code: #FFE14D
+KOReader colour: yellow
+drawn as: lighten
+chapter: Chapter
+page: 60 of 616
+date: 2026-12-28 09:26:19
+before: verdure peeping forth even beneath February's snow. No one having previously heard his history, could for the first time behold Father Mapple without the utmost interest, because there were certain engrafted clerical peculiarities about him, imputable to that ad
+text: venturous maritime life he had
+after:  led. When he entered I observed that he carried no umbrella, and certainly had not come in his carriage, for his tarpaulin hat ran down with melting sleet, and his great pilot cloth jacket seemed almost to drag him to
+note: First line.
+    
+    Third line: with a colon.
+start: /body/DocFragment[3]/body/p[99]/text().7
+end: /body/DocFragment[3]/body/p[99]/text().7
+
+[highlight 2]
+colour: Purple
+colour code: #EE00FF
+KOReader colour: purple
+drawn as: lighten
+chapter: Chapter
+page: 60 of 616
+date: 2026-12-28 09:26:19
+before: beneath February's snow. No one having previously heard his history, could for the first time behold Father Mapple without the utmost interest, because there were certain engrafted clerical peculiarities about him, imputable to that adventurous maritime life he had 
+text: led. When he entered I observed that he carried no umbrella, and certainly had not come in his carriage, for his tarpaulin hat ran down with melting sleet, and his great pilot cloth jacket seemed almost to drag him to the floor with the weight of the water it had absorbed. However, hat and coat and overshoes were one by one removed, and hung up in a little space in an adjacent corner; when, arrayed in a decent suit, he quietly approached the pulpit.
+    Like most old fashioned pulpits, it was a very lofty one, and since a regular stairs to such a height would, by its long angle with the floor, seriously contract the already small area of the chapel, the architect, it seemed, had acted upon the hint of Father Mapple, and finished the pulpit without a stairs
+after: , substituting a perpendicular side ladder, like those used in mounting a ship from a boat at sea. The wife of a whaling captain had provided the chapel with a handsome pair of red worsted man-ropes for this ladder
+start: /body/DocFragment[3]/body/p[99]/text().7
+end: /body/DocFragment[3]/body/p[99]/text().7
+
+[type]
+# How this book is set, in KOReader's own names and values
+copt_b_page_margin = 13
+copt_block_rendering_mode = 3
+copt_cjk_width_scaling = 100
+copt_embedded_css = 1
+copt_embedded_fonts = 1
+copt_font_base_weight = 0
+copt_font_gamma = 15
+copt_font_hinting = 2
+copt_font_kerning = 3
+copt_font_size = 24
+copt_h_page_margins = [36,36]
+copt_line_spacing = 100
+copt_nightmode_images = 1
+copt_render_dpi = 96
+copt_rotation_mode = 0
+copt_smooth_scaling = 0
+copt_status_line = 1
+copt_sync_t_b_page_margins = 0
+copt_t_page_margin = 45
+copt_view_mode = 0
+copt_visible_pages = 1
+copt_word_expansion = 0
+copt_word_spacing = [95,75]
+css = "./data/epub.css"
+floating_punctuation = 0
+font_face = "EB Garamond"
+hyphenation = true
+text_lang = "en-US"
+
+[changed with Comfort]
+# was = before Comfort changed it, now = what Comfort made of it
+copt_font_size = {"now":24,"was":18}
+
+[look]
+comfort_look = {"date":1798424779,"name":"","values":{"alignment":"book","alt_toc_ignore_h_all":false,"alt_toc_level_example":false,"b_page_margin":13,"block_rendering_mode":3,"body_direction_ltr":false,"body_direction_rtl":false,"cjk_tailored":false,"cjk_width_scaling":100,"comfort_first_flush":false,"embedded_css":1,"embedded_fonts":1,"embedded_langs":true,"fb2_footnotes_regular_font_size":false,"font":"EB Garamond","font_base_weight":0,"font_gamma":15,"font_hinting":2,"font_kerning":3,"font_line_height":"font","font_no_presentational_hints":false,"font_size":24,"font_size_all_inherit":false,"footnote-inpage_classic_classnames":false,"footnote-inpage_fb2_comments":false,"footnote-inpage_wikipedia":false,"footnotes":"page","h_page_margins":[36,36],"hanging_punctuation":false,"headings_align_center":false,"headings_new_page":[false,false,false,false,false,false],"hyphenate_all_auto":false,"hyphenation":true,"hyphenation_method":"dictionary","image_full_width":false,"image_valign_middle":false,"inpage_footnote_all_inline":false,"inpage_footnote_combine_non_linear":false,"inpage_footnote_no_block_spacing":false,"inpage_footnote_no_inline_spacing":false,"inpage_footnote_regularize_text":false,"inpage_footnote_text-indent_0":false,"inpage_footnote_text_justify":false,"letter_spacing":"font","ligatures":"rare","line_spacing":100,"lineheight_all_normal_strut_confined":false,"link_colour":"book","link_slant":"book","link_underline":"book","link_weight":"book","lone_lines":"allow","margin_horizontal_all_0":false,"margin_vertical_all_0":false,"no_pseudo_element_before_after":false,"no_pseudo_element_first_letter":false,"no_pseudo_element_first_line":false,"note_size":80,"notes_longer":"off","numbers":"font","ol_li_type_decimal":false,"padding_horizontal_all_0":false,"padding_vertical_all_0":false,"paragraph_first_no_indent":false,"paragraph_following_no_indent":false,"paragraph_no_horizontal_margin":false,"paragraph_no_horizontal_padding":false,"paragraph_no_vertical_margin":false,"paragraph_no_vertical_padding":false,"paragraph_web_browser_style":false,"paragraph_whitespace":false,"paragraphs":"book","publisher_page-breaks_avoid":false,"quotes":"book","render_dpi":96,"ruby_font_sans_serif":false,"ruby_font_size_larger":false,"ruby_inline":false,"ruby_most_line_height_larger":false,"smooth_scaling":0,"soft_hyphens":false,"status_line":1,"stylesheet":"./data/epub.css","sub_sup_smaller":false,"sync_t_b_page_margins":0,"t_page_margin":45,"table_force_border":false,"table_full_width":false,"table_margin_left_right_auto":false,"table_no_presentational_hints":false,"table_row_odd_even":false,"table_td_width_auto":false,"td_vertical_align_none":false,"text_align_all_justify":false,"text_align_all_left":false,"text_align_all_right":false,"text_align_most_right":false,"toc_ignore":[false,false,false,false,false,false],"ul_li_type_disc":false,"widows_orphans_all_inherit":false,"word_expansion":0,"word_spacing":[95,75]}}

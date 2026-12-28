@@ -47,6 +47,20 @@ return function(D)
     broken("highlight", "iconButton", function() D.hold(300, 720, 900, 760) end)
     broken("search", "text", function() ui.search:onShowFulltextSearchInput() end)
 
+    if K.typographer then
+        broken("type", "iconButton", function() ui:handleEvent(Event:new("ComfortType")) end)
+        local index = require("comfort_lessons").index
+        require("comfort_lessons").index = function() return { all = {}, by = {}, fonts = {}, name = {} } end
+        ui:handleEvent(Event:new("ComfortType"))
+        D.w(0.4)
+        ok("type works without lessons", D.find("comfort_type") and not K.off.type, K.off.type)
+        D.find("comfort_type"):open("choose")
+        D.w(0.3)
+        D.shot("no_lessons")
+        D.closeAll()
+        require("comfort_lessons").index = index
+    end
+
     -- a window that opens but cannot be drawn closes itself
     ui:handleEvent(Event:new("ComfortScrub"))
     D.w(0.5)

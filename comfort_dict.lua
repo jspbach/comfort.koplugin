@@ -56,7 +56,7 @@ local function nameOf(dict) return K.get("dict_names", {})[dict] or Typeset.shor
 -- entries for the word itself come before other words that can take the same form ("run" before "rin").
 local function byDictionary(results, word)
     local groups, index = {}, {}
-    for _, result in ipairs(results) do
+    for _i, result in ipairs(results) do
         local group = index[result.dict]
         if not group then
             group = { dict = result.dict, results = {} }
@@ -79,7 +79,7 @@ function Sheet:htmlOf(n)
     local group = self.look.groups[n]
     if not group.html then
         local out = {}
-        for _, result in ipairs(group.results) do
+        for _i, result in ipairs(group.results) do
             if not same(result.word, self.look.word) then
                 out[#out + 1] = '<div class="word">' .. Typeset.escape(result.word or "") .. "</div>"
             end
@@ -235,7 +235,7 @@ function Sheet:place(h, note)
         self.from_top = true
     elseif self.boxes and not self.tall then
         local top, bottom = H, 0
-        for _, box in ipairs(self.boxes) do
+        for _i, box in ipairs(self.boxes) do
             top, bottom = math.min(top, box.y), math.max(bottom, box.y + box.h)
         end
         self.from_top = bottom > H - h and top > H - bottom
@@ -250,7 +250,14 @@ function Sheet:head()
         table.insert(left, K.gap(SIDE - 16))
         table.insert(
             left,
-            K.iconButton("prev", T(_("Back to “%1”"), self.history[#self.history].word), function() self:back() end)
+            K.iconButton(
+                "prev",
+                T(_("Back to “%1”"), self.history[#self.history].word),
+                function() self:back() end,
+                {
+                    help = _("Returns to the word you looked up before."),
+                }
+            )
         )
     else
         table.insert(left, K.gap(SIDE))
@@ -318,7 +325,7 @@ function Sheet:tabs(w)
     local last = fits(from)
     local row = HorizontalGroup:new({ align = "center" })
     local function more(icon, n)
-        return K.iconButton(icon, nil, function() self:show(n) end, { w = 30, size = 18 })
+        return K.iconButton(icon, _("More dictionaries"), function() self:show(n) end, { w = 30, size = 18 })
     end
     if from > 0 then
         table.insert(row, more("prev", look.tab - 1))
@@ -412,8 +419,8 @@ function Sheet:more()
         _("KOReader's window"),
         function()
             local results = {}
-            for _, group in ipairs(look.groups) do
-                for _, result in ipairs(group.results) do
+            for _i, group in ipairs(look.groups) do
+                for _i, result in ipairs(group.results) do
                     results[#results + 1] = result
                 end
             end
@@ -494,7 +501,7 @@ function Sheet:onCloseWidget()
         local id = highlight:getClearId()
         UIManager:scheduleIn(G_defaults:readSetting("DELAY_CLEAR_HIGHLIGHT_S"), function() highlight:clear(id) end)
     end
-    for _, done in ipairs(self.closers) do
+    for _i, done in ipairs(self.closers) do
         done()
     end
 end

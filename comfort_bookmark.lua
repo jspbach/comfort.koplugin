@@ -115,7 +115,7 @@ function Mark.menu(ui)
     end
     local card
     local row = HorizontalGroup:new({ align = "center" })
-    for _, c in ipairs(K.colors) do
+    for _i, c in ipairs(K.colors) do
         table.insert(
             row,
             K.dot(ui.highlight, c, anno.comfort_color == c, function()
@@ -124,7 +124,7 @@ function Mark.menu(ui)
                 K.set("mark_color", c)
                 ui:handleEvent(Event:new("AnnotationsModified", { anno }))
                 UIManager:setDirty(ui.dialog, "ui", (region(ui)))
-            end)
+            end, _("Gives the bookmark this colour. Your next bookmark gets it too."))
         )
     end
     table.insert(row, K.vline())
@@ -146,10 +146,10 @@ function Mark.menu(ui)
 end
 
 function Mark.setup(ui)
-    ui:registerTouchZones({
-        {
-            id = "comfort_mark_tap",
-            ges = "tap",
+    local function zone(ges, act)
+        return {
+            id = "comfort_mark_" .. ges,
+            ges = ges,
             screen_zone = { ratio_x = 0.8, ratio_y = 0, ratio_w = 0.2, ratio_h = 0.25 },
             overrides = K.allZones(ui),
             handler = function(ges)
@@ -159,11 +159,15 @@ function Mark.setup(ui)
                 local r = region(ui)
                 local low = r.y == 0 and S(6) or r.y - S(10)
                 if ges.pos.x >= r.x - S(12) and ges.pos.y >= low and ges.pos.y <= r.y + r.h + S(16) then
-                    Mark.menu(ui)
+                    act(r)
                     return true
                 end
             end,
-        },
+        }
+    end
+    ui:registerTouchZones({
+        zone("tap", function() Mark.menu(ui) end),
+        zone("hold", function(r) K.explain(_("Bookmark"), nil, r) end),
     })
 end
 

@@ -103,15 +103,15 @@ function Editor:init()
     local foot = HorizontalGroup:new({ align = "center", K.gap(8) })
     if anno.drawer then
         self.dots = {}
-        for _, c in ipairs(K.colors) do
+        for _i, c in ipairs(K.colors) do
             local d = K.dot(hl, c, anno.color == c, function()
                 K.set("last_color", c)
                 K.setColor(hl, self.index, c)
-                for _, o in ipairs(self.dots) do
+                for _i, o in ipairs(self.dots) do
                     o[1].ring = o[1].color == c
                 end
                 UIManager:setDirty(self, "ui", self.region)
-            end)
+            end, _("Changes the highlight to this colour."))
             table.insert(self.dots, d)
             table.insert(foot, d)
         end

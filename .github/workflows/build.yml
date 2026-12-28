@@ -1,0 +1,72 @@
+# Every push and pull request: format check, then both editions built and tested on the KOReader versions we support, and
+# switched back and forth. The two builds are attached to the run.
+# A tag such as v0.0.3 also makes a release with them.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the gate compares with the last release
+      - run: npx --yes @johnnymorganz/stylua-bin --check .
+      - run: python3 tools/gate.py "$(git describe --tags --abbrev=0 HEAD^)"
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        koreader: [v2026.03, v2026.07.1]
+    env:
+      VERSION: ${{ matrix.koreader }}
+      WORK: /tmp/comfort_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # old releases, to update from
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/comfort_test/koreader-${{ matrix.koreader }}
+            /tmp/comfort_test/moby-dick.epub
+          key: koreader-${{ matrix.koreader }}-1
+      - run: tools/test.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots-and-logs-${{ matrix.koreader }}
+          path: |
+            /tmp/comfort_test/*/out
+            /tmp/comfort_test/*/koreader.log
+
+  build:
+    needs: [format, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version comes from the tags
+      - run: tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: dist
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --generate-notes

@@ -163,7 +163,7 @@ function Typeset.shortName(name)
         return from == to and from:upper() or from:upper() .. " → " .. to:upper()
     end
     local short = name:gsub("%b()", ""):gsub("%b[]", ""):gsub("%sv?%d+%.%d[%d%.]*", "")
-    for _, word in ipairs({
+    for _i, word in ipairs({
         "Từ điển ",
         "từ điển ",
         "Dictionary of ",

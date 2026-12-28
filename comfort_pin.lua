@@ -163,10 +163,10 @@ function Pin.restore(ui)
 end
 
 function Pin.setup(ui)
-    ui:registerTouchZones({
-        {
-            id = "comfort_pin_tap",
-            ges = "tap",
+    local function zone(ges, act)
+        return {
+            id = "comfort_pin_" .. ges,
+            ges = ges,
             screen_zone = { ratio_x = 0, ratio_y = 0, ratio_w = 1, ratio_h = 1 },
             overrides = K.allZones(ui),
             handler = function(ges)
@@ -183,14 +183,14 @@ function Pin.setup(ui)
                 then
                     return
                 end
-                if ges.pos.x >= ui.comfort_pill_x then
-                    Pin.dismiss(ui)
-                else
-                    Pin.goBack(ui)
-                end
+                act(ges.pos.x >= ui.comfort_pill_x, r)
                 return true
             end,
-        },
+        }
+    end
+    ui:registerTouchZones({
+        zone("tap", function(on_cross) (on_cross and Pin.dismiss or Pin.goBack)(ui) end),
+        zone("hold", function(_on_cross, pill) K.explain(_("Return button"), nil, pill) end),
     })
 end
 
