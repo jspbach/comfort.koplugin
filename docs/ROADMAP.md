@@ -14,14 +14,16 @@ flowchart LR
         f1["Import keeps newer settings"]
         f2["Discard interrupted exports"]
         f3["Uninstall screen shows progress"]
-        f1 ~~~ f2 ~~~ f3
+        f4["Ghosting around menus"]
+        f1 ~~~ f2 ~~~ f3 ~~~ f4
     end
     subgraph plan["Planned"]
         direction TB
         p1["Typographer as a module"]
         p2["Internationalization"]
         p3["Monochrome builds"]
-        p1 ~~~ p2 ~~~ p3
+        p4["Font selection screen, revised"]
+        p1 ~~~ p2 ~~~ p3 ~~~ p4
     end
     subgraph help["Help wanted, any time"]
         direction TB
@@ -35,7 +37,8 @@ flowchart LR
 
 | Item | Kind | Readers will notice | Depends on |
 |---|---|---|---|
-| [Known issues](#known-issues) | Fixes | Safer export and import | |
+| [Known issues](#known-issues) | Fixes | Safer export and import, cleaner menus | |
+| [Font selection screen](#font-selection-screen) | Design | Choosing a font is clearer | |
 | [Typographer as a module](#typographer-as-a-module) | Maintenance | Nothing | |
 | [Internationalization](#internationalization) | Feature | Comfort in their own language | Easier after the module |
 | [Monochrome builds](#monochrome-builds) | New builds | A version made for black-and-white screens | The module |
@@ -86,6 +89,16 @@ flowchart TB
 - [ ] The core runs, and passes its tests, with the module's folder removed.
 - [ ] Both builds behave exactly as before, and the existing tests pass without changes to what they check.
 - [ ] Updating from every earlier release, and switching editions in both directions, still works.
+
+### Font selection screen
+
+Revise the design of the screen where readers choose a font, in the Typographer edition.
+
+**Done when**
+
+- [ ] The new design has been agreed on from pictures, before any code is written.
+- [ ] Everything readers can do on the screen today is still possible.
+- [ ] It works on small screens, in landscape, and with a long list of fonts.
 
 ### Internationalization
 
@@ -173,6 +186,12 @@ flowchart LR
   an e-reader.
 - **Where:** `anyMarks` in `comfort_uninstall.lua`.
 - **Possible solution:** show a message while it searches.
+
+### Ghosting when menus open and close
+
+- **To check:** on E Ink screens, whether opening and closing Comfort's menus leaves faint traces of what was there before.
+- **How:** on a real e-reader, because the desktop build doesn't show ghosting. Open and close each menu several times, and note the device, the menu and where the traces are.
+- **Where:** the refresh modes that each part passes to `UIManager:setDirty` and `UIManager:show`.
 
 ## Help wanted
 
