@@ -1,7 +1,147 @@
 # Roadmap
 
-Known issues and planned work. Contributions are welcome: see [CONTRIBUTING.md](../CONTRIBUTING.md). If you'd like to work on something here, please open an
-issue so that nobody does it twice.
+Where Comfort is going, and what is known to need work. Contributions are welcome: see [CONTRIBUTING.md](../CONTRIBUTING.md). If you'd like to work on something here,
+please open an issue first, so that nobody does it twice.
+
+The roadmap shows direction and order. It doesn't promise dates, and everything on it has to keep the [charter](../README.md#the-charter).
+
+## At a glance
+
+```mermaid
+flowchart LR
+    subgraph fix["Ready to start"]
+        direction TB
+        f1["Import keeps newer settings"]
+        f2["Discard interrupted exports"]
+        f3["Uninstall screen shows progress"]
+        f1 ~~~ f2 ~~~ f3
+    end
+    subgraph plan["Planned"]
+        direction TB
+        p1["Typographer as a module"]
+        p2["Internationalization"]
+        p3["Monochrome builds"]
+        p1 ~~~ p2 ~~~ p3
+    end
+    subgraph help["Help wanted, any time"]
+        direction TB
+        h1["Tests on e-readers"]
+        h2["Font histories with sources"]
+        h3["Advice for other scripts"]
+        h1 ~~~ h2 ~~~ h3
+    end
+    fix ~~~ plan ~~~ help
+```
+
+| Item | Kind | Readers will notice | Depends on |
+|---|---|---|---|
+| [Known issues](#known-issues) | Fixes | Safer export and import | |
+| [Typographer as a module](#typographer-as-a-module) | Maintenance | Nothing | |
+| [Internationalization](#internationalization) | Feature | Comfort in their own language | Easier after the module |
+| [Monochrome builds](#monochrome-builds) | New builds | A version made for black-and-white screens | The module |
+
+### Suggested order
+
+```mermaid
+flowchart LR
+    A["Known issues"] --> B["Typographer<br/>as a module"]
+    B --> C["Internationalization"]
+    B --> D["Monochrome builds"]
+```
+
+The module comes early because both larger projects touch the same files and the same build script. Internationalization and the monochrome builds are independent of each
+other and can be done in either order.
+
+## Planned
+
+### Typographer as a module
+
+The Typographer edition shares one folder with everything else, and a list in `tools/build.sh` decides which files belong to it. As the project grows, that makes it harder to see
+what depends on what. The goal is to give it a folder and an entry point of its own.
+
+It remains part of this repository and is still bundled into the Typographer build. It is closely tied to the reading bar, the shared interface components and the settings, so it isn't
+meant to become a separate plugin.
+
+```mermaid
+flowchart TB
+    subgraph repo["One repository"]
+        core["Core<br/>reading bar, contents, highlights,<br/>dictionary, search, your data"]
+        typo["Typographer module<br/>looks, type settings,<br/>lessons, font cards"]
+        typo -- "uses a small, documented interface" --> core
+    end
+    core --> n["Comfort"]
+    core --> t["Comfort, Typographer edition"]
+    typo --> t
+```
+
+**Scope**
+
+- Move the Typographer's code, lessons and icons into one folder.
+- Let the core know the module through a single entry point, and never the other way round.
+- Divide `comfort_type.lua`, at about 1,500 lines the largest file, into the window, Type, Looks, and fonts and lessons.
+- Build by folder instead of by a list of files.
+
+**Done when**
+
+- [ ] The core runs, and passes its tests, with the module's folder removed.
+- [ ] Both builds behave exactly as before, and the existing tests pass without changes to what they check.
+- [ ] Updating from every earlier release, and switching editions in both directions, still works.
+
+### Internationalization
+
+Comfort's interface and lessons are in English. This release makes them translatable and gives translators a simple way to contribute.
+
+**Scope**
+
+- **Interface:** a translation catalogue of Comfort's own, so that its texts no longer depend on the words KOReader happens to have.
+- **Lessons and font cards:** a folder for each language. A text that hasn't been translated appears in English.
+- **Layout:** room for longer words, and screens that work in right-to-left languages.
+- **Contributors:** a guide for translators, and a check that reports missing and outdated translations.
+
+**Done when**
+
+- [ ] No screen mixes languages: a language is either offered or it isn't.
+- [ ] At least one complete translation, reviewed by a native speaker, shows that the process works.
+- [ ] Screens have been checked in one language with long words and one that runs from right to left.
+- [ ] Exports made in any language can be imported in any other. The field names of the export format stay in English.
+
+**Open question:** which languages come first? If you'd like to translate or review, please open an issue.
+
+### Monochrome builds
+
+Colour is useful on a colour screen and gets in the way on a black-and-white one, where different colours turn into similar greys. A monochrome build leaves out everything that depends on
+colour. One choice remains: how dark a highlight is.
+
+Together with the two editions, this makes four builds from one source:
+
+| | **Colour** | **Monochrome** |
+|---|---|---|
+| **Comfort** | Available | Planned |
+| **Typographer edition** | Available | Planned |
+
+```mermaid
+flowchart LR
+    cm["Comfort<br/>Monochrome"] -- "+ colour" --> c["Comfort"]
+    cm -- "+ Typographer" --> tm["Typographer<br/>Monochrome"]
+    c -- "+ Typographer" --> t["Typographer"]
+    tm -- "+ colour" --> t
+```
+
+| Feature | In the monochrome builds |
+|---|---|
+| Highlights | Grey, in a strength the reader chooses |
+| Highlight colours screen | Replaced by the strength of the grey |
+| Coloured bookmarks | The same flag, in black |
+| List | Filters by kind and words, without colours |
+| Marks in the contents, reading bar and scrubber | Shown in black or grey |
+
+**Done when**
+
+- [ ] Highlights made in colour stay in the book unchanged, are shown in grey, and have their colours back after switching to a colour build.
+- [ ] Export and import keep colour information, also when they run in a monochrome build.
+- [ ] Switching between any two of the four builds loses no settings and leaves no traces.
+- [ ] All four builds are built and tested automatically.
+- [ ] The download page makes it easy to choose the right one.
 
 ## Known issues
 
@@ -25,8 +165,7 @@ issue so that nobody does it twice.
 ### Mixed languages when KOReader isn't in English
 
 - **What happens:** Comfort is written in English but looks up translations in KOReader, which has only some of its words. The result is a mixture.
-- **Possible solutions:** use English consistently, or add translations of Comfort's own.
-- **Also open:** Comfort hasn't been tested with KOReader's interface in a right-to-left language.
+- **Solution:** planned as part of [Internationalization](#internationalization).
 
 ### The uninstall screen may open slowly with a large library
 
@@ -34,11 +173,6 @@ issue so that nobody does it twice.
   an e-reader.
 - **Where:** `anyMarks` in `comfort_uninstall.lua`.
 - **Possible solution:** show a message while it searches.
-
-## Planned
-
-- **Split `comfort_type.lua`.** At about 1,500 lines it is hard to find one's way in. It could be divided into the window, Type, Looks, and fonts and lessons, without any
-  visible change. New files need to be added to the list in `tools/build.sh`.
 
 ## Help wanted
 
