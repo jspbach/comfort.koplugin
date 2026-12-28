@@ -1,12 +1,12 @@
 -- The Typographer edition installed over it: there at once, and everything of the reader's still there.
 return function(D)
-    local Kit = require("comfort_kit")
-    local Controls = require("comfort_controls")
-    local Looks = require("comfort_looks")
+    local Kit = require("src/shared/comfort_kit")
+    local Controls = require("src/modules/typographer/comfort_controls")
+    local Looks = require("src/modules/typographer/comfort_looks")
     local ui, ok = D.ui, D.ok
     ok("Typographer edition", Kit.typographer and Kit.get("edition") == "typographer")
     ok("settings kept", Kit.get("mark_style") == "ribbon" and Kit.get("search") == false)
-    ok("colour names kept", require("comfort_palette").list[1].name == "Mine")
+    ok("colour names kept", require("src/modules/marks/comfort_palette").list[1].name == "Mine")
     local now = ui.document.configurable
     ok(
         "the book's settings kept",

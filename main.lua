@@ -5,22 +5,25 @@ local Dispatcher = require("dispatcher")
 local UIManager = require("ui/uimanager")
 local T = require("ffi/util").template
 local _ = require("gettext")
-local Kit = require("comfort_kit")
-local Palette = require("comfort_palette")
-require("comfort_footnote")
-local Pin = require("comfort_pin")
-require("comfort_highlight")
-require("comfort_notes")
-require("comfort_search")
-local Mark = require("comfort_bookmark")
-require("comfort_list")
-local Scrub = require("comfort_scrub")
-require("comfort_bar")
-require("comfort_toc")
-require("comfort_dict")
+local Kit = require("src/shared/comfort_kit")
+local Palette = require("src/modules/marks/comfort_palette")
+require("src/modules/navigation/comfort_footnote")
+local Pin = require("src/modules/navigation/comfort_pin")
+require("src/modules/marks/comfort_highlight")
+require("src/modules/marks/comfort_notes")
+require("src/modules/navigation/comfort_search")
+local Mark = require("src/modules/marks/comfort_bookmark")
+require("src/modules/marks/comfort_list")
+local Scrub = require("src/modules/navigation/comfort_scrub")
+require("src/modules/navigation/comfort_bar")
+require("src/modules/navigation/comfort_toc")
+require("src/modules/dictionary/comfort_dict")
 -- one or the other: what the Typographer edition adds, or the way back from it
-local Type = Kit.typographer and require("comfort_type")
-local Leave = not Kit.typographer and require("comfort_leave")
+local Type = Kit.typographer and require("src/modules/typographer/comfort_type")
+local Leave = not Kit.typographer and require("src/modules/data/comfort_leave")
+
+-- After an update from before 1.0.0, whose files were all in the plugin's own folder. If it fails, they stay, and nothing else changes.
+pcall(require("src/utils/comfort_sweep").oldLayout, Kit.dir)
 
 -- ---- the first start ever ------------------------------------------------
 
@@ -103,7 +106,7 @@ function Comfort:onReaderReady()
     Kit.try("scrub", Scrub.setup, self.ui)
     if first_run then
         first_run = false
-        Kit.try("data", require("comfort_import").welcome, self.ui)
+        Kit.try("data", require("src/modules/data/comfort_import").welcome, self.ui)
     end
 end
 
@@ -264,20 +267,20 @@ function Comfort:addToMainMenu(items)
                 help_text = _(
                     "Every highlight, note and bookmark, your colours, looks and settings, as plain files that need no KOReader."
                 ),
-                callback = function() require("comfort_export").show(self.ui) end,
+                callback = function() require("src/modules/data/comfort_export").show(self.ui) end,
             },
             {
                 text = _("Bring back an export"),
                 help_text = _(
                     "Settings, colours, looks, and what this book has lost. Nothing you have now is deleted."
                 ),
-                callback = function() require("comfort_import").show(self.ui) end,
+                callback = function() require("src/modules/data/comfort_import").show(self.ui) end,
                 separator = true,
             },
             {
                 text = _("Uninstall Comfort"),
                 help_text = _("Offers a copy of everything, undoes what Comfort did, deletes it, and reports."),
-                callback = function() require("comfort_uninstall").show(self.ui) end,
+                callback = function() require("src/modules/data/comfort_uninstall").show(self.ui) end,
             },
         },
     })

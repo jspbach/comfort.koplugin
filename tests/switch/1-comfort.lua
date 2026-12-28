@@ -1,10 +1,10 @@
 -- A Comfort reader with settings of their own. Nothing here may change when an edition is installed over another.
 return function(D)
-    local Kit = require("comfort_kit")
-    local Palette = require("comfort_palette")
+    local Kit = require("src/shared/comfort_kit")
+    local Palette = require("src/modules/marks/comfort_palette")
     local ui, ok = D.ui, D.ok
     ok("Comfort edition", not Kit.typographer and Kit.get("edition") == nil)
-    ok("no type screens in it", not pcall(require, "comfort_type"))
+    ok("no type screens in it", not pcall(require, "src/modules/typographer/comfort_type"))
     ui:handleEvent(require("ui/event"):new("ComfortType"))
     D.w(0.3)
     ok("nothing opens", D.top() == ui)

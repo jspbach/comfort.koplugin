@@ -2,7 +2,7 @@
 return function(D)
     local Event = require("ui/event")
     local UIManager = require("ui/uimanager")
-    local Kit = require("comfort_kit")
+    local Kit = require("src/shared/comfort_kit")
     local ui, ok, press = D.ui, D.ok, D.press
     local function bar() return D.find("comfort_bar") end
     local function open()
@@ -76,7 +76,7 @@ return function(D)
     D.closeAll()
     press(D.named(open(), "Text and page"))
     local type_open = D.find("comfort_type")
-    if not require("comfort_kit").typographer then -- KOReader's own panel
+    if not require("src/shared/comfort_kit").typographer then -- KOReader's own panel
         type_open = ui.config.config_dialog
     end
     ok("text settings", type_open and not bar())
@@ -151,7 +151,7 @@ return function(D)
     D.w(0.4)
 
     -- nothing without words: every button on every screen has a name and a line of help, or a hold action
-    local Help, mute = require("comfort_help"), {}
+    local Help, mute = require("src/config/comfort_help"), {}
     local function audit(name, window)
         if not window then
             return ok("audit: " .. name .. " opens", false)
@@ -183,10 +183,10 @@ return function(D)
     D.w(0.4)
     D.find("comfort_scrub"):move(230)
     audit("scrubber", D.find("comfort_scrub"))
-    require("comfort_palette").show(ui)
+    require("src/modules/marks/comfort_palette").show(ui)
     D.w(0.3)
     audit("colours", D.find("comfort_card"))
-    require("comfort_palette").show(ui)
+    require("src/modules/marks/comfort_palette").show(ui)
     D.w(0.3)
     press(D.named(D.find("comfort_card"), "Change this colour"))
     audit("one colour", D.find("comfort_card"))
@@ -235,7 +235,7 @@ return function(D)
     local time = require("ui/time")
     local start, n = time.now(), 20
     for _ = 1, n do
-        require("comfort_bar").show(ui)
+        require("src/modules/navigation/comfort_bar").show(ui)
         UIManager:forceRePaint()
         D.closeAll()
     end

@@ -2,7 +2,7 @@
 """Checks that the code explains itself: the rules are in docs/DEVELOPMENT.md, "Writing readable code".
 
     python3 tools/style.py                    every Lua file of the plugin
-    python3 tools/style.py comfort_pin.lua    some of them
+    python3 tools/style.py src/shared/comfort_kit.lua    one of them
 
 It can tell whether an explanation is there, not whether it helps. That is for a reviewer.
 """
@@ -100,7 +100,7 @@ def check(path):
 
 
 if __name__ == "__main__":
-    files = [ROOT / name for name in sys.argv[1:]] or sorted(ROOT.glob("*.lua"))
+    files = [ROOT / name for name in sys.argv[1:]] or sorted([*ROOT.glob("*.lua"), *(ROOT / "src").rglob("*.lua")])
     problems = [text for path in files for text in check(path)]
     print("\n".join(problems))
     print(f"{len(problems)} places need an explanation")

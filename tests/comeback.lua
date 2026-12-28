@@ -1,10 +1,10 @@
 -- After tests/uninstall.lua, on the same settings: Comfort is installed again and finds the copy.
 return function(D)
-    local Kit = require("comfort_kit")
-    local Books = require("comfort_books")
+    local Kit = require("src/shared/comfort_kit")
+    local Books = require("src/utils/comfort_books")
     local DocSettings = require("docsettings")
-    local Import = require("comfort_import")
-    local Palette = require("comfort_palette")
+    local Import = require("src/modules/data/comfort_import")
+    local Palette = require("src/modules/marks/comfort_palette")
     local util = require("util")
     local ui, ok = D.ui, D.ok
     D.w(1)
@@ -82,7 +82,7 @@ return function(D)
 
     -- An export of format 1, made on 28 December 2026. Never edit it, and never delete this: Comfort promised to read it always.
     local old = debug.getinfo(1, "S").source:match("^@(.*)/") .. "/exports/1"
-    local Plain, facts = require("comfort_plain"), {}
+    local Plain, facts = require("src/utils/comfort_plain"), {}
     for _, section in ipairs(Plain.read(Books.text(old .. "/books/Moby Dick - Herman Melville.txt"))) do
         facts[section.name] = section
     end

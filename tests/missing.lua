@@ -1,7 +1,7 @@
 -- A KOReader that lacks functions we need: those parts are off, the rest works.
 -- remove: apps/reader/modules/readerthumbnail:cancelPageThumbnailRequests,apps/reader/modules/readerbookmark:getBookmarkPageString
 return function(D)
-    local Kit = require("comfort_kit")
+    local Kit = require("src/shared/comfort_kit")
     D.ok(
         "scrubber off, with a reason",
         Kit.off.scrub and Kit.off.scrub:find("cancelPageThumbnailRequests"),

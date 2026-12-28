@@ -1,8 +1,8 @@
 -- Comfort installed over the Typographer: it notices, says what is left, and cleans up.
 return function(D)
-    local Kit = require("comfort_kit")
-    local Leave = require("comfort_leave")
-    local Palette = require("comfort_palette")
+    local Kit = require("src/shared/comfort_kit")
+    local Leave = require("src/modules/data/comfort_leave")
+    local Palette = require("src/modules/marks/comfort_palette")
     local lfs = require("libs/libkoreader-lfs")
     local ui, ok, press = D.ui, D.ok, D.press
     D.w(1)
@@ -14,7 +14,7 @@ return function(D)
     ok("other books", found.books == 2, found.books)
     ok("nothing done yet", ui.document.configurable.font_size == 24)
     for _, button in ipairs(D.btns(screen)) do
-        ok("help: " .. button.hint, require("comfort_help")[button.hint])
+        ok("help: " .. button.hint, require("src/config/comfort_help")[button.hint])
     end
     press(D.named(screen, "Later"))
     ok("later", D.top() == ui and Leave.pending(ui))
@@ -53,9 +53,9 @@ return function(D)
     ok("a lost book is cleaned when it turns up", Kit.get("leave_books") == "back")
     ok(
         "files are gone",
-        not lfs.attributes(Kit.dir .. "/comfort_type.lua") and not lfs.attributes(Kit.dir .. "/lessons")
+        not lfs.attributes(Kit.dir .. "/src/modules/typographer") and not lfs.attributes(Kit.dir .. "/lessons")
     )
-    ok("the others stay", lfs.attributes(Kit.dir .. "/icons/next.svg"))
+    ok("the others stay", lfs.attributes(Kit.dir .. "/src/icons/next.svg"))
     ok("settings kept", Kit.get("mark_style") == "ribbon" and Palette.list[1].name == "Mine")
     ok("it doesn't ask again", not D.find("comfort_leave") and not Leave.pending(ui))
     D.shot("after")

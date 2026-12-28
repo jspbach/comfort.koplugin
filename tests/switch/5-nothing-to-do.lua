@@ -1,6 +1,6 @@
 -- Back again with nothing to clean: not a word.
 return function(D)
-    local Kit = require("comfort_kit")
+    local Kit = require("src/shared/comfort_kit")
     local lfs = require("libs/libkoreader-lfs")
     D.w(1)
     D.ok("no question", D.top() == D.ui and not D.find("comfort_leave"))

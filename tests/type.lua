@@ -2,11 +2,11 @@
 -- settings: ["style_tweaks"]={["a_blue"]=true,["footnote-inpage_epub"]=true,["inpage_footnote_font-size_smaller"]=true}
 return function(D)
     local UIManager = require("ui/uimanager")
-    local Kit = require("comfort_kit")
-    local Controls = require("comfort_controls")
-    local Lessons = require("comfort_lessons")
-    local Looks = require("comfort_looks")
-    local Type = require("comfort_type")
+    local Kit = require("src/shared/comfort_kit")
+    local Controls = require("src/modules/typographer/comfort_controls")
+    local Lessons = require("src/modules/typographer/comfort_lessons")
+    local Looks = require("src/modules/typographer/comfort_looks")
+    local Type = require("src/modules/typographer/comfort_type")
     local time = require("ui/time")
     local ui, ok, press = D.ui, D.ok, D.press
     local set = Controls.of(ui)
@@ -271,7 +271,7 @@ return function(D)
     Kit.set("type_shown", nil)
     w = show("fonts")
     D.shot("fonts")
-    local Measure = require("comfort_measure")
+    local Measure = require("src/modules/typographer/comfort_measure")
     local cre = require("document/credocument"):engineInit()
     local path, number = cre.getFontFaceFilenameAndFaceIndex("EB Garamond")
     local m = Measure.font(path, number)
@@ -334,7 +334,7 @@ return function(D)
     D.closeAll()
 
     -- every button explains itself
-    local help = require("comfort_help")
+    local help = require("src/config/comfort_help")
     for _, page in ipairs({ "looks", "type", "fix", "choose", "fonts", "about" }) do
         for _, button in ipairs(D.btns(show(page))) do
             ok("help: " .. tostring(button.hint), button.help or help[button.hint], page)

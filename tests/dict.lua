@@ -2,8 +2,8 @@
 -- dictionary has to be installed.
 return function(D)
     local Event = require("ui/event")
-    local Kit = require("comfort_kit")
-    local Typeset = require("comfort_typeset")
+    local Kit = require("src/shared/comfort_kit")
+    local Typeset = require("src/modules/dictionary/comfort_typeset")
     local UIManager = require("ui/uimanager")
     local ui, ok, press = D.ui, D.ok, D.press
     local function window() return D.find("comfort_dict") end

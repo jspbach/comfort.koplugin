@@ -5,39 +5,15 @@ This document explains how Comfort is built. To get started with a contribution,
 
 ## Files
 
-| File | What it holds |
+| Where | What |
 |---|---|
-| `main.lua` | Start-up, gestures and the menu |
-| `comfort_kit.lua` | Settings, safety, sizes, buttons, cards. Everything else uses it as `Kit` |
-| `comfort_palette.lua` | Highlight colours and their settings screen |
-| `comfort_bar.lua` | Reading bar, and the row of icons that the contents and the list share with it |
-| `comfort_help.lua` | What a long press says, for every button |
-| `comfort_type.lua` | Looks and Type: the window and its pages |
-| `comfort_edition.lua` | Which edition this is |
-| `comfort_ledger.lua` | What every type setting was before we changed it |
-| `comfort_leave.lua` | The screen that cleans up after the Typographer edition |
-| `comfort_uninstall.lua` | Undoing everything, and the report |
-| `comfort_export.lua`, `comfort_import.lua` | A copy of the reader's data, and the way back in |
-| `comfort_plain.lua` | The export's text format |
-| `comfort_books.lua` | Books' settings files on disk; reading a closed book's words |
-| `comfort_rows.lua` | The painted list those pages are made of |
-| `comfort_controls.lua` | Every type setting of KOReader behind one face. No screens |
-| `comfort_looks.lua` | Looks, and which one a book wears. No screens |
-| `comfort_lessons.lua` | Reads `lessons/*.md` |
-| `comfort_measure.lua` | Measures a font |
-| `lessons/` | All text about type. See [its README](../lessons/README.md) |
-| `comfort_scrub.lua` | Scrubber |
-| `comfort_outline.lua` | The contents as a tree, for the two screens around it |
-| `comfort_toc.lua` | Contents screen |
-| `comfort_dict.lua` | Dictionary sheet |
-| `comfort_typeset.lua` | Dictionary entries to clean HTML. Plain functions, no KOReader |
-| `comfort_list.lua` | List of highlights, notes and bookmarks |
-| `comfort_highlight.lua` | Highlight bar |
-| `comfort_notes.lua` | Note editor |
-| `comfort_search.lua` | Search box and results |
-| `comfort_footnote.lua` | Footnote sheet |
-| `comfort_pin.lua` | Return button |
-| `comfort_bookmark.lua` | Coloured bookmarks |
+| `main.lua`, `_meta.lua` | What KOReader looks for by name: start-up, gestures and the menu; the plugin's title |
+| [`src/`](../src/README.md) | All other code. Each folder has a README that says what it is for and what is in it |
+| [`lessons/`](../lessons/README.md) | All text about type, as Markdown |
+| `tests/`, `tools/` | [Tests](#tests); building and checking |
+| `docs/`, `wiki/`, `screenshots/` | For developers; for readers; pictures for both |
+
+A new file goes into the folder it fits, never next to `main.lua`, and gets a line in that folder's README.
 
 Parts hardly call each other: the list uses `Kit.setColor` from the highlight bar, the reading bar and the contents open the
 scrubber, the contents and the list show the bar's icons, and anything showing colours uses the palette. A jump made by any part goes through KOReader's `addCurrentLocationToStack`,
@@ -46,7 +22,7 @@ which is all the return button listens to.
 ## Two editions, one source
 
 `tools/build.sh` makes both from this tree: `dist/comfort.tar` and `dist/comfort-typographer.tar`, and a `.zip` of each. The
-Comfort edition leaves out the files in the list `TYPOGRAPHER`, and `comfort_edition.lua` says which one it is. Run from the
+Comfort edition leaves out what is in the list `TYPOGRAPHER`, and `comfort_edition.lua` says which one it is. Run from the
 source tree, the plugin is the Typographer edition.
 
 - Shared code asks `Kit.typographer`, and only `main.lua` and `comfort_bar.lua` need to.
@@ -116,7 +92,7 @@ Formatting is [StyLua](https://github.com/JohnnyMorganz/StyLua) with the setting
 ## Writing readable code
 
 Someone who has never seen this code should be able to open a file, find the place they want to change, and change it without fear.
-`python3 tools/style.py` finds what a script can find, and the consistency check runs it too. `comfort_pin.lua` is a short file that shows all of it.
+`python3 tools/style.py` finds what a script can find, and the consistency check runs it too. [`comfort_pin.lua`](../src/modules/navigation/comfort_pin.lua) is a short file that shows all of it.
 
 - **Names are words.** `highlight`, not `hl`; `button_width`, not `W`. Short names are only for what everybody reads the same way: `x`, `y`,
   `w`, `h`, `i`, `bb` (KOReader's screen buffer), `ui` (KOReader's reader).

@@ -1,6 +1,6 @@
 -- The export's text format: what is written comes back, whatever is in it.
 return function(is)
-    local Plain = require("comfort_plain")
+    local Plain = require("src/utils/comfort_plain")
     local function trip(value)
         local text = Plain.write({ { "highlight 1", "# a remark", { "text", value }, { "colour", "Plot" } } })
         return Plain.read(text)[1].facts

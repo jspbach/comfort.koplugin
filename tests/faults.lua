@@ -3,8 +3,8 @@
 return function(D)
     local Event = require("ui/event")
     local UIManager = require("ui/uimanager")
-    local Kit = require("comfort_kit")
-    local Palette = require("comfort_palette")
+    local Kit = require("src/shared/comfort_kit")
+    local Palette = require("src/modules/marks/comfort_palette")
     local ui, ok = D.ui, D.ok
 
     -- run `open` with one of our building blocks broken
@@ -49,8 +49,10 @@ return function(D)
 
     if Kit.typographer then
         broken("type", "iconButton", function() ui:handleEvent(Event:new("ComfortType")) end)
-        local index = require("comfort_lessons").index
-        require("comfort_lessons").index = function() return { all = {}, by = {}, fonts = {}, name = {} } end
+        local index = require("src/modules/typographer/comfort_lessons").index
+        require("src/modules/typographer/comfort_lessons").index = function()
+            return { all = {}, by = {}, fonts = {}, name = {} }
+        end
         ui:handleEvent(Event:new("ComfortType"))
         D.w(0.4)
         ok("type works without lessons", D.find("comfort_type") and not Kit.off.type, Kit.off.type)
@@ -58,7 +60,7 @@ return function(D)
         D.w(0.3)
         D.shot("no_lessons")
         D.closeAll()
-        require("comfort_lessons").index = index
+        require("src/modules/typographer/comfort_lessons").index = index
     end
 
     -- a window that opens but cannot be drawn closes itself
