@@ -332,8 +332,9 @@ local function cleanSafetyCopies(report)
                     Books.rewrite(path, data)
                 end
             end
-            -- our name as a word of its own or as the start of one, in quotes: "comfort" or 'comfort_kit', but not "comfortable"
-            if ours and Books.text(path):find("[\"']comfort[\"'_]") then
+            -- our name as a word of its own or as the start of one, after a quote or a slash: "comfort", 'comfort_kit' or
+            -- "src/shared/comfort_kit", but not "comfortable"
+            if ours and Books.text(path):find("[\"'/]comfort[\"'_]") then
                 report.left[#report.left + 1] =
                     T(_("%1\nStill mentions Comfort. Comfort didn't write it, so it is yours to change."), path)
             end
