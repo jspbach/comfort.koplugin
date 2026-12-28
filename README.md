@@ -24,17 +24,17 @@ Typographer, Comfort shows what it changed in your books and offers to put it ba
 
 ## Who is this for?
 
-You, if you moved from a Kindle to KOReader and miss how the Kindle feels. Comfort's designs are directly inspired by
+You, **if you moved from a Kindle to KOReader and miss the UX of the Kindle UI**. Comfort's designs are directly inspired by
 the stock Kindle reader: a few icons one tap away, a sheet for a footnote, a page that stays in view.
 
-You, the everyday typographer. You may know what kerning is, or only that some pages feel right and others feel grey. You don't
+You, **the everyday typographer.** You may know what kerning is, or only that some pages feel right and others feel grey. You don't
 need a course for that. You need the right settings in one place, a word for what you see, and someone to tell you what to try.
 
-You, if you love what KOReader can do, but don't want to read a menu every time you need the contents.
+You, if you **love what KOReader can do, but don't want to read a menu** every time you need the contents.
 
-You, if you mark books in colour and want to find those marks again.
+You, if you **mark books in colour and want to find those marks again.**
 
-It's probably not for you if you want to restyle KOReader itself: themes, colours, backgrounds. Other plugins do that well.
+It's **probably not for you** if you want to restyle KOReader itself: themes, colours, backgrounds. Other plugins do that well.
 
 ## For the everyday typographer
 
