@@ -9,6 +9,15 @@ The roadmap shows direction and order. It doesn't promise dates, and everything 
 
 ```mermaid
 flowchart LR
+    subgraph first["First"]
+        direction TB
+        s1["Guard every gesture"]
+        s2["Tests that break gestures"]
+        s3["One way to override KOReader"]
+        s4["Shorter functions"]
+        s5["Easier bug reports"]
+        s1 ~~~ s2 ~~~ s3 ~~~ s4 ~~~ s5
+    end
     subgraph fix["Ready to start"]
         direction TB
         f1["Import keeps newer settings"]
@@ -33,11 +42,12 @@ flowchart LR
         h3["Advice for other scripts"]
         h1 ~~~ h2 ~~~ h3
     end
-    fix ~~~ plan ~~~ help
+    first ~~~ fix ~~~ plan ~~~ help
 ```
 
 | Item | Kind | Readers will notice | Depends on |
 |---|---|---|---|
+| [Solid ground](#first-solid-ground) | Fixes, refactoring | An error in a gesture no longer closes KOReader | |
 | [Known issues](#known-issues) | Fixes | Safer export and import, cleaner menus | |
 | [Font selection screen](#font-selection-screen) | Design | Choosing a font is clearer | |
 | [Steadier vertical scrolling](#steadier-vertical-scrolling) | Behaviour | Lists move one step for each swipe | |
@@ -49,13 +59,58 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["Known issues"] --> B["Typographer<br/>as a module"]
+    S["Solid ground"] --> A["Known issues"] --> B["Typographer<br/>as a module"]
     B --> C["Internationalization"]
     B --> D["Monochrome builds"]
 ```
 
-The module comes early because both larger projects touch the same files and the same build script. Internationalization and the monochrome builds are independent of each
+Refactoring that makes errors harmless comes before anything new. The module comes early because both larger projects touch the same files and the same build script. Internationalization and the monochrome builds are independent of each
 other and can be done in either order.
+
+## First: solid ground
+
+Small, separate pieces, in this order. Each can be one pull request.
+
+### 1. Guard every gesture
+
+**Serious.** [DEVELOPMENT.md](DEVELOPMENT.md#rules) says that an error must never reach KOReader. That holds for opening a screen, drawing it and tapping a button, but not for other gestures. An
+error in one of these can close KOReader:
+
+| Gesture | Where, in `src/` |
+|---|---|
+| Long press on a button | `Tap:onHoldIt` in `comfort_kit.lua`. `Tap:onTapIt`, just above it, is protected |
+| Taps, long presses, swipes and drags on a window | The `on…` functions of each window, for example `Scrub:onScrubPan` and `Contents:onTocHold` |
+| Touch zones on the page | The handlers in `comfort_bookmark.lua`, `comfort_pin.lua` and `comfort_scrub.lua` |
+
+- **Solution:** one wrapper in `comfort_kit.lua` that all gesture handlers go through. After an error it writes to the log, tells the reader, and closes the window or switches the part off.
+- [ ] No gesture handler is registered without it, and `tools/gate.py` checks that.
+
+### 2. Tests that break gestures
+
+`tests/faults.lua` breaks parts on purpose, but never a gesture, so it couldn't find the gap above.
+
+- [ ] For each kind of gesture, a test makes the handler fail and shows that the page can still be read. These tests are written first, and fail before the wrapper exists.
+- [ ] The check that "something is still usable" turns a page and opens a menu, instead of only asking whether some window exists.
+
+### 3. One way to override KOReader
+
+Most of KOReader's functions are replaced through `Kit.replace`, which falls back to the original after an error. Ten are replaced by hand. Most of those call the original first and add something,
+where `Kit.replace` would be wrong: after an error it could run the original twice.
+
+- **Solution:** a second helper, for "run the original, then add this", that protects only the addition.
+- [ ] The ten use it, including the two without any protection today: `addCurrentLocationToStack` and `popFromLocationStack` in `comfort_pin.lua`.
+
+### 4. Shorter functions
+
+- [ ] Functions of more than about 60 lines are divided into named steps. The longest is `typographyControls` in `comfort_controls.lua`, at about 120.
+- [ ] `tools/style.py` reports functions that grow too long.
+
+### 5. Easier bug reports, smaller changes
+
+- [ ] An issue form that asks for the device, the KOReader version, Comfort's version and the log.
+- [ ] A syntax check as the first step on GitHub, so that a typing mistake shows in seconds.
+- [ ] A fix and the test that failed before it are one commit. Its message gives the symptom, the cause and the fix. Large changes arrive as several commits.
+- [ ] Every published version has a tag, so that a report can name the version.
 
 ## Planned
 
