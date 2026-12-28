@@ -26,6 +26,19 @@ flowchart LR
         f4["Ghosting around menus"]
         f1 ~~~ f2 ~~~ f3 ~~~ f4
     end
+    subgraph colour["Colours that mean something"]
+        direction TB
+        c1["Say it first in the README"]
+        c2["Starter sets"]
+        c3["Meaning without colour"]
+        c4["One meaning, all books"]
+        c1 ~~~ c2 ~~~ c3 ~~~ c4
+    end
+    first ~~~ fix ~~~ colour
+```
+
+```mermaid
+flowchart LR
     subgraph plan["Planned"]
         direction TB
         p1["Typographer as a module"]
@@ -42,7 +55,7 @@ flowchart LR
         h3["Advice for other scripts"]
         h1 ~~~ h2 ~~~ h3
     end
-    first ~~~ fix ~~~ plan ~~~ help
+    plan ~~~ help
 ```
 
 | Item | Kind | Readers will notice | Depends on |
@@ -51,6 +64,7 @@ flowchart LR
 | [Known issues](#known-issues) | Fixes | Safer export and import, cleaner menus | |
 | [Font selection screen](#font-selection-screen) | Design | Choosing a font is clearer | |
 | [Steadier vertical scrolling](#steadier-vertical-scrolling) | Behaviour | Lists move one step for each swipe | |
+| [Colours that mean something](#colours-that-mean-something) | Feature | Names for colours from the start, and marks that are easier to find again | Partly the monochrome builds |
 | [Typographer as a module](#typographer-as-a-module) | Maintenance | Nothing | |
 | [Internationalization](#internationalization) | Feature | Comfort in their own language | Easier after the module |
 | [Monochrome builds](#monochrome-builds) | New builds | A version made for black-and-white screens | The module |
@@ -59,7 +73,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    S["Solid ground"] --> A["Known issues"] --> B["Typographer<br/>as a module"]
+    S["Solid ground"] --> A["Known issues"] --> M["Colours that<br/>mean something"]
+    A --> B["Typographer<br/>as a module"]
+    M -. "meaning without colour" .-> D
     B --> C["Internationalization"]
     B --> D["Monochrome builds"]
 ```
@@ -113,6 +129,46 @@ where `Kit.replace` would be wrong: after an error it could run the original twi
 - [ ] Every published version has a tag, so that a report can name the version.
 
 ## Planned
+
+### Colours that mean something
+
+Comfort's central idea: a colour is a name, such as "Plot" or "Motif", and that name follows the reader through the whole book. Mark with a meaning, then find it again by meaning.
+
+```mermaid
+flowchart LR
+    n["Name a colour<br/>Motif"] --> m["Mark<br/>highlights, bookmarks"]
+    m --> s["See where<br/>contents, scrubber bar"]
+    s --> f["Find again<br/>list, filtered by colour"]
+    f --> m
+```
+
+The pieces are there, but nothing introduces them, and they depend on a colour screen. In this order:
+
+**1. Say it first.** The README opens with quiet, Kindle-like screens. Several other projects offer those too.
+
+- [ ] The README's first lines and first pictures show the idea: the contents with their colours, and the list with its filter.
+- [ ] The user guide has one page that follows a colour through a book, from its name to finding it again.
+
+**2. Starter sets.** Naming nine colours from nothing is work, so few readers will. Offer a few sets to start from, for example *Plot, Character, Motif* for fiction and *Claim, Evidence, Question* for non-fiction.
+
+- [ ] The sets are offered on the highlight colours screen. They are optional, and every name can still be changed.
+- [ ] Choosing a set shows first what it would replace. Names a reader has given are never lost without asking.
+- [ ] Old highlights keep their colour.
+
+**3. Meaning without colour.** On a black-and-white screen the colours become similar greys, and their meaning is gone. Show it another way: the colour's name, or a small symbol for each.
+
+- [ ] In the contents, the scrubber bar, the list and on bookmarks, two meanings can be told apart on a black-and-white screen.
+- [ ] Decide this before the [monochrome builds](#monochrome-builds). Their plan leaves colours and the filter by colour out; with names or symbols, they could keep the meaning.
+
+**4. One meaning, all books.** The list covers the open book. The next step would be every "Motif" in the library.
+
+- **Open question:** the [charter](../README.md#the-charter) says "no library", and nothing may run in the background. Does this belong in Comfort, or in the export, which already goes through every book?
+- **Has to be measured first:** how long it takes to read the marks of 1,000 books on an e-reader.
+
+**What to protect.** Newer KOReader versions can rename and recolour highlights themselves. What Comfort adds is everything after that: colours in the contents, on the scrubber bar, on bookmarks and in the filter. Changes to
+those screens should keep the loop complete.
+
+**Open question:** what should a note do after it is written? Today it can be searched and filtered. Ideas from readers who take many notes are welcome.
 
 ### Typographer as a module
 
@@ -217,7 +273,7 @@ flowchart LR
 | Highlights | Grey, in a strength the reader chooses |
 | Highlight colours screen | Replaced by the strength of the grey |
 | Coloured bookmarks | The same flag, in black |
-| List | Filters by kind and words, without colours |
+| List | Filters by kind and words, without colours. May change with [meaning without colour](#colours-that-mean-something) |
 | Marks in the contents, reading bar and scrubber | Shown in black or grey |
 
 **Done when**
