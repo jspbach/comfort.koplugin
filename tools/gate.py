@@ -59,7 +59,7 @@ for page in ROOT.rglob("*.md"):
 
 # ---- readable code ---------------------------------------------------------------
 marked = {(name, title.strip()) for name, text in code.items() for title in re.findall(r"^-- CORE: (.+)$", text, re.M)}
-listed = set(re.findall(r"^\| `([\w.]+)` \| ([^|]+?) \|", dev.split("### Where the logic is")[1].split("\n## ")[0], re.M))
+listed = set(re.findall(r"^\| \[`([\w.]+)`\]\([^)]*\) \| ([^|]+?) \|", dev.split("### Where the logic is")[1].split("\n## ")[0], re.M))
 for name, title in sorted(marked - listed):
     problems.append(f'"CORE: {title}" in {name} isn\'t in the table "Where the logic is" in docs/DEVELOPMENT.md')
 for name, title in sorted(listed - marked):

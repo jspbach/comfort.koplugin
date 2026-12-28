@@ -87,7 +87,7 @@ screen: the main action.
 **Leave the data alone.** Highlights, notes and bookmarks stay in KOReader's format. The only additions are
 `comfort_color` on a page bookmark, and `comfort_pin` and `comfort_look` in the book's settings.
 
-Formatting is [StyLua](https://github.com/JohnnyMorganz/StyLua) with the settings in `.stylua.toml`: `stylua *.lua`.
+Formatting is [StyLua](https://github.com/JohnnyMorganz/StyLua) with the settings in `.stylua.toml`: `stylua .`.
 
 ## Writing readable code
 
@@ -119,58 +119,58 @@ Search a file for `CORE` to get there.
 
 | File | What is decided there | Go there when |
 |---|---|---|
-| `main.lua` | What starts when a book opens, and in which order | you add a part or a gesture |
-| `comfort_kit.lua` | When a part is on, and what happens when it fails | a failure should be handled or shown differently |
-| `comfort_kit.lua` | Where a card goes | cards should sit somewhere else |
-| `comfort_bar.lua` | Which icons there are, and what each one opens | you add or change an icon |
-| `comfort_bar.lua` | What opens the bar | other places or gestures should open it |
-| `comfort_scrub.lua` | What the bar covers | it should show more or less of the book at once |
-| `comfort_scrub.lua` | Which page pictures are asked for, and in which order | pictures should come sooner, or cost less |
-| `comfort_scrub.lua` | What taps, drags and swipes do | a gesture should do something else |
-| `comfort_toc.lua` | Which entries are in the list | other chapters should be open at first, or a search should look elsewhere |
-| `comfort_toc.lua` | What taps, holds, drags and swipes do | a gesture should do something else |
-| `comfort_search.lua` | Which matches count as a whole word | whole-word search finds too much or too little |
-| `comfort_footnote.lua` | What is taken out of a note before it is shown | notes show too much or too little |
-| `comfort_pin.lua` | When a place is pinned, and when the pin is used up | the return button should come or go at another moment |
-| `comfort_highlight.lua` | What the bar offers for a new selection | you add, remove or reorder its buttons |
-| `comfort_highlight.lua` | What a tap on a highlight offers | you add, remove or reorder its buttons |
-| `comfort_palette.lua` | Whose name and shade a highlight colour gets | KOReader stores colours differently |
-| `comfort_bookmark.lua` | Where the mark goes, and how large it is | it should sit elsewhere or have another size |
-| `comfort_list.lua` | What the filter lets through, and the number on each button | you add a filter |
-| `comfort_list.lua` | Which list opens | Comfort's list should replace more or fewer of KOReader's |
-| `comfort_dict.lua` | In which order the answers appear | other dictionaries should come first |
-| `comfort_dict.lua` | Where the sheet goes | it covers what it shouldn't |
-| `comfort_typeset.lua` | Which colours are too pale for e-ink | a dictionary's text is hard to read |
-| `comfort_typeset.lua` | What a line of an entry is | senses or examples aren't recognised |
-| `comfort_typeset.lua` | Which dictionaries' layouts are known | you support another dictionary |
-| `comfort_outline.lua` | From KOReader's flat list to a tree | chapters are nested wrongly or end too early |
-| `comfort_outline.lua` | Which entry a page belongs to | a page is given to the wrong chapter |
-| `comfort_books.lua` | Where books' settings are looked for | KOReader stores them in another place |
-| `comfort_plain.lua` | How a line of an export is understood | the format learns something new |
-| `comfort_export.lua` | What an export says about a book, and about each highlight in it | you export more |
-| `comfort_export.lua` | Which books are exported | other books should be included |
-| `comfort_import.lua` | Where a highlight goes, and when that is certain | highlights land in the wrong place, or too few are placed |
-| `comfort_import.lua` | What counts as already there, and what is added | marks come back twice, or not at all |
-| `comfort_uninstall.lua` | What is taken out of a book's settings | Comfort writes something new into books |
-| `comfort_uninstall.lua` | The order of an uninstall | you add a step |
-| `comfort_leave.lua` | What going back does, for each answer | the Typographer edition stores something new |
-| `comfort_leave.lua` | When the question comes up | it should be asked at another moment |
-| `comfort_ledger.lua` | What is written down | another earlier value should count |
-| `comfort_ledger.lua` | What is put back | other changes by the reader should be respected |
-| `comfort_type.lua` | What the Looks tab says about this book, and what it offers | you change its wording or choices |
-| `comfort_type.lua` | Which settings show on the Type tab, and in which order | the rules for that change. Stars and order are in `lessons/` |
-| `comfort_type.lua` | When a change reaches the book | it should come sooner or later |
-| `comfort_rows.lua` | What a touch on the list hits | two things on a row are too close |
-| `comfort_rows.lua` | Which row goes to the top after scrolling | scrolling goes too far or not far enough |
-| `comfort_controls.lua` | Which kind of control a setting of KOReader's bottom panel gets | a setting needs finer steps or another control |
-| `comfort_controls.lua` | Which style tweaks share one control | tweaks should be grouped differently |
-| `comfort_controls.lua` | When the book is laid out again | a setting lays the book out too often, or not at all |
-| `comfort_looks.lua` | Which settings belong to a look | you keep a setting out of looks |
-| `comfort_looks.lua` | Which look a book wears | the wrong look is recognised |
-| `comfort_lessons.lua` | Which heading belongs to what | the headings in `lessons/` change |
-| `comfort_lessons.lua` | Which card belongs to a font | a font gets the wrong card |
-| `comfort_measure.lua` | What is measured in a font | you add a number |
-| `comfort_measure.lua` | Which word a number gets | a word doesn't fit what you see |
+| [`main.lua`](../main.lua) | What starts when a book opens, and in which order | you add a part or a gesture |
+| [`comfort_kit.lua`](../src/shared/comfort_kit.lua) | When a part is on, and what happens when it fails | a failure should be handled or shown differently |
+| [`comfort_kit.lua`](../src/shared/comfort_kit.lua) | Where a card goes | cards should sit somewhere else |
+| [`comfort_bar.lua`](../src/modules/navigation/comfort_bar.lua) | Which icons there are, and what each one opens | you add or change an icon |
+| [`comfort_bar.lua`](../src/modules/navigation/comfort_bar.lua) | What opens the bar | other places or gestures should open it |
+| [`comfort_scrub.lua`](../src/modules/navigation/comfort_scrub.lua) | What the bar covers | it should show more or less of the book at once |
+| [`comfort_scrub.lua`](../src/modules/navigation/comfort_scrub.lua) | Which page pictures are asked for, and in which order | pictures should come sooner, or cost less |
+| [`comfort_scrub.lua`](../src/modules/navigation/comfort_scrub.lua) | What taps, drags and swipes do | a gesture should do something else |
+| [`comfort_toc.lua`](../src/modules/navigation/comfort_toc.lua) | Which entries are in the list | other chapters should be open at first, or a search should look elsewhere |
+| [`comfort_toc.lua`](../src/modules/navigation/comfort_toc.lua) | What taps, holds, drags and swipes do | a gesture should do something else |
+| [`comfort_search.lua`](../src/modules/navigation/comfort_search.lua) | Which matches count as a whole word | whole-word search finds too much or too little |
+| [`comfort_footnote.lua`](../src/modules/navigation/comfort_footnote.lua) | What is taken out of a note before it is shown | notes show too much or too little |
+| [`comfort_pin.lua`](../src/modules/navigation/comfort_pin.lua) | When a place is pinned, and when the pin is used up | the return button should come or go at another moment |
+| [`comfort_highlight.lua`](../src/modules/marks/comfort_highlight.lua) | What the bar offers for a new selection | you add, remove or reorder its buttons |
+| [`comfort_highlight.lua`](../src/modules/marks/comfort_highlight.lua) | What a tap on a highlight offers | you add, remove or reorder its buttons |
+| [`comfort_palette.lua`](../src/modules/marks/comfort_palette.lua) | Whose name and shade a highlight colour gets | KOReader stores colours differently |
+| [`comfort_bookmark.lua`](../src/modules/marks/comfort_bookmark.lua) | Where the mark goes, and how large it is | it should sit elsewhere or have another size |
+| [`comfort_list.lua`](../src/modules/marks/comfort_list.lua) | What the filter lets through, and the number on each button | you add a filter |
+| [`comfort_list.lua`](../src/modules/marks/comfort_list.lua) | Which list opens | Comfort's list should replace more or fewer of KOReader's |
+| [`comfort_dict.lua`](../src/modules/dictionary/comfort_dict.lua) | In which order the answers appear | other dictionaries should come first |
+| [`comfort_dict.lua`](../src/modules/dictionary/comfort_dict.lua) | Where the sheet goes | it covers what it shouldn't |
+| [`comfort_typeset.lua`](../src/modules/dictionary/comfort_typeset.lua) | Which colours are too pale for e-ink | a dictionary's text is hard to read |
+| [`comfort_typeset.lua`](../src/modules/dictionary/comfort_typeset.lua) | What a line of an entry is | senses or examples aren't recognised |
+| [`comfort_typeset.lua`](../src/modules/dictionary/comfort_typeset.lua) | Which dictionaries' layouts are known | you support another dictionary |
+| [`comfort_outline.lua`](../src/utils/comfort_outline.lua) | From KOReader's flat list to a tree | chapters are nested wrongly or end too early |
+| [`comfort_outline.lua`](../src/utils/comfort_outline.lua) | Which entry a page belongs to | a page is given to the wrong chapter |
+| [`comfort_books.lua`](../src/utils/comfort_books.lua) | Where books' settings are looked for | KOReader stores them in another place |
+| [`comfort_plain.lua`](../src/utils/comfort_plain.lua) | How a line of an export is understood | the format learns something new |
+| [`comfort_export.lua`](../src/modules/data/comfort_export.lua) | What an export says about a book, and about each highlight in it | you export more |
+| [`comfort_export.lua`](../src/modules/data/comfort_export.lua) | Which books are exported | other books should be included |
+| [`comfort_import.lua`](../src/modules/data/comfort_import.lua) | Where a highlight goes, and when that is certain | highlights land in the wrong place, or too few are placed |
+| [`comfort_import.lua`](../src/modules/data/comfort_import.lua) | What counts as already there, and what is added | marks come back twice, or not at all |
+| [`comfort_uninstall.lua`](../src/modules/data/comfort_uninstall.lua) | What is taken out of a book's settings | Comfort writes something new into books |
+| [`comfort_uninstall.lua`](../src/modules/data/comfort_uninstall.lua) | The order of an uninstall | you add a step |
+| [`comfort_leave.lua`](../src/modules/data/comfort_leave.lua) | What going back does, for each answer | the Typographer edition stores something new |
+| [`comfort_leave.lua`](../src/modules/data/comfort_leave.lua) | When the question comes up | it should be asked at another moment |
+| [`comfort_ledger.lua`](../src/modules/data/comfort_ledger.lua) | What is written down | another earlier value should count |
+| [`comfort_ledger.lua`](../src/modules/data/comfort_ledger.lua) | What is put back | other changes by the reader should be respected |
+| [`comfort_type.lua`](../src/modules/typographer/comfort_type.lua) | What the Looks tab says about this book, and what it offers | you change its wording or choices |
+| [`comfort_type.lua`](../src/modules/typographer/comfort_type.lua) | Which settings show on the Type tab, and in which order | the rules for that change. Stars and order are in `lessons/` |
+| [`comfort_type.lua`](../src/modules/typographer/comfort_type.lua) | When a change reaches the book | it should come sooner or later |
+| [`comfort_rows.lua`](../src/modules/typographer/comfort_rows.lua) | What a touch on the list hits | two things on a row are too close |
+| [`comfort_rows.lua`](../src/modules/typographer/comfort_rows.lua) | Which row goes to the top after scrolling | scrolling goes too far or not far enough |
+| [`comfort_controls.lua`](../src/modules/typographer/comfort_controls.lua) | Which kind of control a setting of KOReader's bottom panel gets | a setting needs finer steps or another control |
+| [`comfort_controls.lua`](../src/modules/typographer/comfort_controls.lua) | Which style tweaks share one control | tweaks should be grouped differently |
+| [`comfort_controls.lua`](../src/modules/typographer/comfort_controls.lua) | When the book is laid out again | a setting lays the book out too often, or not at all |
+| [`comfort_looks.lua`](../src/modules/typographer/comfort_looks.lua) | Which settings belong to a look | you keep a setting out of looks |
+| [`comfort_looks.lua`](../src/modules/typographer/comfort_looks.lua) | Which look a book wears | the wrong look is recognised |
+| [`comfort_lessons.lua`](../src/modules/typographer/comfort_lessons.lua) | Which heading belongs to what | the headings in `lessons/` change |
+| [`comfort_lessons.lua`](../src/modules/typographer/comfort_lessons.lua) | Which card belongs to a font | a font gets the wrong card |
+| [`comfort_measure.lua`](../src/modules/typographer/comfort_measure.lua) | What is measured in a font | you add a number |
+| [`comfort_measure.lua`](../src/modules/typographer/comfort_measure.lua) | Which word a number gets | a word doesn't fit what you see |
 
 ## How the harder parts work
 

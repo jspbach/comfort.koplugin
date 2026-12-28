@@ -23,7 +23,8 @@ flowchart LR
         p2["Internationalization"]
         p3["Monochrome builds"]
         p4["Font selection screen, revised"]
-        p1 ~~~ p2 ~~~ p3 ~~~ p4
+        p5["Steadier vertical scrolling"]
+        p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5
     end
     subgraph help["Help wanted, any time"]
         direction TB
@@ -39,6 +40,7 @@ flowchart LR
 |---|---|---|---|
 | [Known issues](#known-issues) | Fixes | Safer export and import, cleaner menus | |
 | [Font selection screen](#font-selection-screen) | Design | Choosing a font is clearer | |
+| [Steadier vertical scrolling](#steadier-vertical-scrolling) | Behaviour | Lists move one step for each swipe | |
 | [Typographer as a module](#typographer-as-a-module) | Maintenance | Nothing | |
 | [Internationalization](#internationalization) | Feature | Comfort in their own language | Easier after the module |
 | [Monochrome builds](#monochrome-builds) | New builds | A version made for black-and-white screens | The module |
@@ -59,8 +61,8 @@ other and can be done in either order.
 
 ### Typographer as a module
 
-The Typographer edition shares one folder with everything else, and a list in `tools/build.sh` decides which files belong to it. As the project grows, that makes it harder to see
-what depends on what. The goal is to give it a folder and an entry point of its own.
+The Typographer edition has its own folder, `src/modules/typographer/`, but the rest of the code still knows its insides, and its lessons and two of its icons are kept
+elsewhere. The goal is to give it a single entry point, so that it's easy to see what depends on what.
 
 It remains part of this repository and is still bundled into the Typographer build. It is closely tied to the reading bar, the shared interface components and the settings, so it isn't
 meant to become a separate plugin.
@@ -79,10 +81,10 @@ flowchart TB
 
 **Scope**
 
-- Move the Typographer's code, lessons and icons into one folder.
+- Move the Typographer's lessons and icons to its code.
 - Let the core know the module through a single entry point, and never the other way round.
-- Divide `comfort_type.lua`, at about 1,500 lines the largest file, into the window, Type, Looks, and fonts and lessons.
-- Build by folder instead of by a list of files.
+- Divide `comfort_type.lua`, by far the largest file, into the window, Type, Looks, and fonts and lessons.
+- Build by folder alone, without a list of exceptions.
 
 **Done when**
 
@@ -99,6 +101,21 @@ Revise the design of the screen where readers choose a font, in the Typographer 
 - [ ] The new design has been agreed on from pictures, before any code is written.
 - [ ] Everything readers can do on the screen today is still possible.
 - [ ] It works on small screens, in landscape, and with a long list of fonts.
+
+### Steadier vertical scrolling
+
+Comfort's lists move too easily: the contents, the list of highlights, and the pages for looks and type. A swipe should do one predictable thing.
+
+**Scope**
+
+- One swipe moves the list once, however fast or long it is.
+- Tune how far that is on each screen, so that some of the old rows stay in view and nobody loses their place.
+- Decide whether rows should still follow a dragging finger. The scroll bar keeps its drag.
+
+**Done when**
+
+- [ ] The same swipe gives the same step every time, on a real e-reader.
+- [ ] No row is ever skipped, on small screens and in landscape too.
 
 ### Internationalization
 
@@ -186,6 +203,23 @@ flowchart LR
   an e-reader.
 - **Where:** `anyMarks` in `comfort_uninstall.lua`.
 - **Possible solution:** show a message while it searches.
+
+### Smaller issues
+
+Each of these is a good first contribution. File names are in `src/`.
+
+| What happens | Where |
+|---|---|
+| With the grid open in the scrubber, the first tap on the next arrow goes one page instead of a whole grid | `Scrub:buildButtons` in `comfort_scrub.lua`: `per_grid` isn't set yet |
+| The limits for hyphenation can't be stepped back to "Auto" | `comfort_controls.lua`: `i == 1 and false or nil` is always `nil` |
+| In an export, three books can get two names, and one replaces the other: "X", "X" and "X (2)" | `fileName` in `comfort_export.lua` |
+| After importing into a PDF, moving the edge of a highlight may fail, because the export doesn't hold its boxes | `addMissing` in `comfort_import.lua` |
+| A font card in a reader's own copy of the lessons is added instead of replacing Comfort's, and a group without a sample line causes an error | `comfort_lessons.lua`, and `Pages.which` in `comfort_type.lua` |
+| Searching again while old results are kept may open the list at the old place | `comfort_first` in `comfort_search.lua` |
+| Search stops at 5,000 matches, or 20,000 for whole words, without saying so | `comfort_search.lua` |
+| Chapters and bookmarks in Chinese and Japanese show no opening words | `Outline:opening` in `comfort_outline.lua`, and `comfort_list.lua` |
+| Some pale colours in dictionaries stay pale, and `rgb()` colours all become the same grey | `readable` in `comfort_typeset.lua` |
+| Dictionary names that begin with a curly quote or end in "Ó" or "À" lose part of a letter | `shortName` in `comfort_typeset.lua` |
 
 ### Ghosting when menus open and close
 
