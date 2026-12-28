@@ -1,7 +1,16 @@
--- Bookmarks: a coloured page flag instead of the folded corner. It sits in the side margin beside the
--- first lines, clear of the header and of the text. Tap the corner as before to add or remove;
--- tap the flag itself to change its colour. Old bookmarks without a colour are drawn black.
-local K = require("comfort_kit")
+-- Bookmarks: a coloured flag or ribbon instead of KOReader's folded corner.
+--
+--            flag                     ribbon
+--   ┌──────────────────┐      ┌──────────────────┐
+--   │                  │      │               ██ │   both stay in the margin, clear of the text
+--   │  First line   ▀██│      │  First line   ██ │
+--   │  of the page  ▄██│      │  of the page  ▀▀ │
+--
+-- Tap the corner of the page to add or remove a bookmark, as in KOReader; tap the mark itself to change its colour. A bookmark
+-- without a colour, made before Comfort or while this part was off, is drawn black.
+--
+-- The colour is `comfort_color` in KOReader's own bookmark, a KOReader colour id like "orange".
+local Kit = require("comfort_kit")
 local Blitbuffer = require("ffi/blitbuffer")
 local Event = require("ui/event")
 local Geom = require("ui/geometry")
@@ -11,10 +20,11 @@ local ReaderDogear = require("apps/reader/modules/readerdogear")
 local UIManager = require("ui/uimanager")
 local Screen = require("device").screen
 local _ = require("gettext")
-local S = K.S
+local scale = Kit.scale
 
+---@class BookmarkMark
 local Mark = {}
-K.needs(
+Kit.needs(
     "bookmark",
     ReaderBookmark,
     "ReaderBookmark",
@@ -23,143 +33,203 @@ K.needs(
     "getDogearBookmarkIndex",
     "getCurrentPageNumber"
 )
-K.needs("bookmark", ReaderDogear, "ReaderDogear", "paintTo", "getRefreshRegion")
+Kit.needs("bookmark", ReaderDogear, "ReaderDogear", "paintTo", "getRefreshRegion")
 
+---The bookmark on the open page.
+---@param ui ReaderUI
+---@return table? bookmark  KOReader's annotation, not a copy; nil if the page has none
+---@return number? index    its place in `ui.annotation.annotations`
 local function current(ui)
-    local i = ui.bookmark:getDogearBookmarkIndex(ui.bookmark:getCurrentPageNumber())
-    return i and ui.annotation.annotations[i], i
+    local index = ui.bookmark:getDogearBookmarkIndex(ui.bookmark:getCurrentPageNumber())
+    return index and ui.annotation.annotations[index], index
 end
 
+-- ============================================================================
+-- CORE: Where the mark goes, and how large it is
+--
+-- Always in the right margin, and narrower where the margin is narrow: it should never reach the text, as long as the margin leaves
+-- room for the smallest mark. The flag hangs on the edge of the screen beside the first line, below the header. The ribbon hangs from the top.
+-- ============================================================================
+
+---@param ui ReaderUI
+---@return Geom mark     in pixels on the screen
+---@return string style  the reader's choice in Comfort's options: "flag" or "ribbon"
 local function region(ui)
-    local m = ui.rolling and ui.document:getPageMargins() or { right = S(26), top = S(40) }
-    local style = K.get("mark_style", "flag")
-    local W, room = Screen:getWidth(), m.right - S(5) -- never reach the text
+    -- books with fixed pages (PDF) have no margins that KOReader knows of: take usual ones
+    local margins = ui.rolling and ui.document:getPageMargins() or { right = scale(26), top = scale(40) }
+    local style = Kit.get("mark_style", "flag")
+    local screen_width, room = Screen:getWidth(), margins.right - scale(5) -- never reach the text
     if style == "ribbon" then
-        local w = math.max(S(12), math.min(S(17), room))
-        return Geom:new({ x = W - w - math.max(S(4), math.floor((m.right - w) / 2)), y = 0, w = w, h = S(34) }), style
+        local width = math.max(scale(12), math.min(scale(17), room))
+        local gap_right = math.max(scale(4), math.floor((margins.right - width) / 2)) -- in the middle of the margin
+        return Geom:new({ x = screen_width - width - gap_right, y = 0, w = width, h = scale(34) }), style
     end
-    local w = math.max(S(14), math.min(S(27), room))
-    return Geom:new({ x = W - w, y = math.max(m.top, S(24)) + S(3), w = w, h = S(17) }), style
+    local width = math.max(scale(14), math.min(scale(27), room))
+    local top = math.max(margins.top, scale(24)) + scale(3)
+    return Geom:new({ x = screen_width - width, y = top, w = width, h = scale(17) }), style
 end
 
-local function fill(bb, x, y, w, h, c)
+---Paints a rectangle in a grey or in a real colour. One without width or height is left out.
+---@param bb BlitBuffer
+---@param x number
+---@param y number
+---@param w number
+---@param h number
+---@param color Color
+local function fill(bb, x, y, w, h, color)
     if w <= 0 or h <= 0 then
         return
     end
-    if Blitbuffer.isColor8(c) then
-        bb:paintRect(x, y, w, h, c)
+    if Blitbuffer.isColor8(color) then
+        bb:paintRect(x, y, w, h, color)
     else
-        bb:paintRectRGB32(x, y, w, h, c)
+        bb:paintRectRGB32(x, y, w, h, color)
     end
 end
--- ribbon end with a V cut, drawn one pixel row (flag) or column (ribbon) at a time
-local function shape(bb, r, style, inset, c)
-    local across = style == "ribbon" and r.w or r.h
-    for i = inset, across - 1 - inset do
-        local cut = math.floor((across / 2 - math.abs(i + 0.5 - across / 2)) * 0.75)
+
+---Paints the mark: a strip with a V cut out of its free end, which is the left end of a flag and the lower end of a ribbon.
+---It is made of lines one pixel thick along the strip, each shorter the nearer it is to the middle:
+---
+---    ▬▬▬▬▬▬▬▬▬▬
+---       ▬▬▬▬▬▬▬
+---          ▬▬▬▬   the middle line has the deepest cut
+---       ▬▬▬▬▬▬▬
+---    ▬▬▬▬▬▬▬▬▬▬
+---@param bb BlitBuffer
+---@param mark Geom
+---@param style string   "flag" or "ribbon"
+---@param inset number   how much smaller to paint it, in pixels: 0 for the black shape, more for the colour inside it
+---@param color Color
+local function paintMark(bb, mark, style, inset, color)
+    local thickness = style == "ribbon" and mark.w or mark.h -- across the strip
+    for i = inset, thickness - 1 - inset do
+        local from_middle = math.abs(i + 0.5 - thickness / 2)
+        local cut = math.floor((thickness / 2 - from_middle) * 0.75)
+        -- the cut runs at a slant: more than the inset is needed for a black edge as thick as on the long sides
+        local shortened = cut + math.floor(inset * 1.6)
         if style == "ribbon" then
-            fill(bb, r.x + i, r.y, 1, r.h - cut - math.floor(inset * 1.6), c)
+            fill(bb, mark.x + i, mark.y, 1, mark.h - shortened, color)
         else
-            local d = cut + math.floor(inset * 1.6)
-            fill(bb, r.x + d, r.y + i, r.w - d, 1, c)
+            fill(bb, mark.x + shortened, mark.y + i, mark.w - shortened, 1, color)
         end
     end
 end
 
-local orig_paint = ReaderDogear.paintTo
+local originalPaint = ReaderDogear.paintTo
+---Replaces KOReader's function, which draws the folded corner on a page with a bookmark: draws our mark instead.
+---@param bb BlitBuffer
+---@param x number
+---@param y number
 function ReaderDogear:paintTo(bb, x, y)
-    local ok = K.on("bookmark")
-        and K.try("bookmark", function()
-            local r, style = region(self.ui)
-            local anno = current(self.ui)
-            local color = anno and anno.comfort_color and self.ui.highlight:getHighlightColor(anno.comfort_color)
-            shape(bb, r, style, 0, K.BLACK)
+    local ok = Kit.on("bookmark")
+        and Kit.try("bookmark", function()
+            local mark, style = region(self.ui)
+            local bookmark = current(self.ui)
+            local slot = bookmark and bookmark.comfort_color
+            local color = slot and self.ui.highlight:getHighlightColor(slot)
+            paintMark(bb, mark, style, 0, Kit.BLACK)
             if color then
-                shape(bb, r, style, S(1), color)
+                paintMark(bb, mark, style, scale(1), color)
             end
-            self.comfort_region = r
+            self.comfort_region = mark
         end)
     if not ok then
         self.comfort_region = nil
-        orig_paint(self, bb, x, y)
+        originalPaint(self, bb, x, y)
     end
-end
-local orig_region = ReaderDogear.getRefreshRegion
-function ReaderDogear:getRefreshRegion()
-    if K.on("bookmark") then
-        local ok, r = K.try("bookmark", region, self.ui)
-        if ok then
-            return r
-        end
-    end
-    return orig_region(self)
 end
 
-local orig_toggle = ReaderBookmark.toggleBookmark
+local originalRegion = ReaderDogear.getRefreshRegion
+---Replaces KOReader's function, which says what to redraw when a bookmark comes or goes: the place of our mark.
+---@return Geom
+function ReaderDogear:getRefreshRegion()
+    if Kit.on("bookmark") then
+        local ok, mark = Kit.try("bookmark", region, self.ui)
+        if ok then
+            return mark
+        end
+    end
+    return originalRegion(self)
+end
+
+local originalToggle = ReaderBookmark.toggleBookmark
+---Replaces KOReader's function, which adds or removes a bookmark: gives a new one the colour that was chosen last.
+---@param pageno? number  another page than the open one, for example from the page browser; that bookmark gets no colour
 function ReaderBookmark:toggleBookmark(pageno)
-    orig_toggle(self, pageno)
-    if K.on("bookmark") and not pageno then
-        K.try("bookmark", function()
-            local anno = current(self.ui)
-            if anno and not anno.comfort_color then
-                anno.comfort_color = K.get("mark_color", "orange")
+    originalToggle(self, pageno)
+    if Kit.on("bookmark") and not pageno then
+        Kit.try("bookmark", function()
+            local bookmark = current(self.ui)
+            if bookmark and not bookmark.comfort_color then
+                bookmark.comfort_color = Kit.get("mark_color", "orange")
             end
         end)
     end
 end
 
+---Opens the card below the mark: a dot for each colour, and the bin. Does nothing if the page has no bookmark.
+---A colour goes into the bookmark at once, and the next new bookmark gets it too.
+---@param ui ReaderUI
 function Mark.menu(ui)
-    local anno = current(ui)
-    if not anno then
+    local bookmark = current(ui)
+    if not bookmark then
         return
     end
     local card
     local row = HorizontalGroup:new({ align = "center" })
-    for _i, c in ipairs(K.colors) do
+    for _i, slot in ipairs(Kit.colors) do
         table.insert(
             row,
-            K.dot(ui.highlight, c, anno.comfort_color == c, function()
+            Kit.dot(ui.highlight, slot, bookmark.comfort_color == slot, function()
                 UIManager:close(card)
-                anno.comfort_color = c
-                K.set("mark_color", c)
-                ui:handleEvent(Event:new("AnnotationsModified", { anno }))
+                bookmark.comfort_color = slot
+                Kit.set("mark_color", slot)
+                ui:handleEvent(Event:new("AnnotationsModified", { bookmark }))
                 UIManager:setDirty(ui.dialog, "ui", (region(ui)))
             end, _("Gives the bookmark this colour. Your next bookmark gets it too."))
         )
     end
-    table.insert(row, K.vline())
+    table.insert(row, Kit.vline())
     table.insert(
         row,
-        K.iconButton("trash", _("Remove bookmark"), function()
+        Kit.iconButton("trash", _("Remove bookmark"), function()
             UIManager:close(card)
             ui.bookmark:onToggleBookmark()
         end)
     )
-    local frame, r = K.card(row), region(ui)
-    card = K.Float:new({
+    local frame, mark = Kit.card(row), region(ui)
+    card = Kit.Float:new({
         part = "bookmark",
         frame = frame,
-        x = Screen:getWidth() - frame:getSize().w - S(10),
-        y = r.y + r.h + S(8),
+        x = Screen:getWidth() - frame:getSize().w - scale(10),
+        y = mark.y + mark.h + scale(8),
     })
     UIManager:show(card)
 end
 
+---Makes the mark react to taps and long presses. Call it once for each opened book.
+---@param ui ReaderUI
 function Mark.setup(ui)
-    local function zone(ges, act)
+    ---A touch zone over the corner of the page that only acts on the mark and lets everything else through.
+    ---@param gesture_name string
+    ---@param act fun(mark: Geom)
+    local function zone(gesture_name, act)
         return {
-            id = "comfort_mark_" .. ges,
-            ges = ges,
-            screen_zone = { ratio_x = 0.8, ratio_y = 0, ratio_w = 0.2, ratio_h = 0.25 },
-            overrides = K.allZones(ui),
-            handler = function(ges)
-                if not (K.on("bookmark") and ui.view.dogear_visible) then
+            id = "comfort_mark_" .. gesture_name,
+            ges = gesture_name,
+            screen_zone = { ratio_x = 0.8, ratio_y = 0, ratio_w = 0.2, ratio_h = 0.25 }, -- parts of the screen, from 0 to 1
+            overrides = Kit.allZones(ui),
+            handler = function(gesture)
+                if not (Kit.on("bookmark") and ui.view.dogear_visible) then
                     return
                 end
-                local r = region(ui)
-                local low = r.y == 0 and S(6) or r.y - S(10)
-                if ges.pos.x >= r.x - S(12) and ges.pos.y >= low and ges.pos.y <= r.y + r.h + S(16) then
-                    act(r)
+                local mark, touch = region(ui), gesture.pos
+                -- The touch area is larger than the mark, and reaches the right edge of the screen. Above a ribbon, which begins at
+                -- the very top, a strip stays free: a tap there still removes the bookmark.
+                local touch_top = mark.y == 0 and scale(6) or mark.y - scale(10)
+                local touch_bottom = mark.y + mark.h + scale(16)
+                if touch.x >= mark.x - scale(12) and touch.y >= touch_top and touch.y <= touch_bottom then
+                    act(mark)
                     return true
                 end
             end,
@@ -167,7 +237,7 @@ function Mark.setup(ui)
     end
     ui:registerTouchZones({
         zone("tap", function() Mark.menu(ui) end),
-        zone("hold", function(r) K.explain(_("Bookmark"), nil, r) end),
+        zone("hold", function(mark) Kit.explain(_("Bookmark"), nil, mark) end),
     })
 end
 

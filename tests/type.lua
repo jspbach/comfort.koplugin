@@ -2,7 +2,7 @@
 -- settings: ["style_tweaks"]={["a_blue"]=true,["footnote-inpage_epub"]=true,["inpage_footnote_font-size_smaller"]=true}
 return function(D)
     local UIManager = require("ui/uimanager")
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local Controls = require("comfort_controls")
     local Lessons = require("comfort_lessons")
     local Looks = require("comfort_looks")
@@ -31,7 +31,7 @@ return function(D)
                     D.w(0.2)
                 end
                 local zone = row.zones[n]
-                D.tap(zone.x + zone.w / 2, row.y + K.S(row.h) / 2)
+                D.tap(zone.x + zone.w / 2, row.y + Kit.scale(row.h) / 2)
                 return
             end
         end
@@ -251,7 +251,7 @@ return function(D)
     D.w(0.3)
     D.shot("inside")
     Looks.rename(set, "evening", "night")
-    ok("renamed", Looks.state(set).look == "night" and not ui.profiles.data.evening and K.get("looks").night)
+    ok("renamed", Looks.state(set).look == "night" and not ui.profiles.data.evening and Kit.get("looks").night)
     Looks.remove(set, "night")
     ok("deleted", not ui.profiles.data.night and Looks.state(set).look ~= "night")
 
@@ -266,9 +266,9 @@ return function(D)
     w = show("choose")
     D.shot("choose")
     local shown = #show("type").list.rows
-    K.set("type_shown", { font_kerning = true, font = false })
+    Kit.set("type_shown", { font_kerning = true, font = false })
     ok("the reader chooses", #show("type").list.rows == shown)
-    K.set("type_shown", nil)
+    Kit.set("type_shown", nil)
     w = show("fonts")
     D.shot("fonts")
     local Measure = require("comfort_measure")
@@ -319,7 +319,7 @@ return function(D)
     w:back()
     Lessons.chooseCard("EB Garamond", Lessons.font({ "Bitter" }))
     ok("the reader's choice wins", Lessons.font({ "EB Garamond" }).name == "Bitter")
-    K.set("font_cards", nil)
+    Kit.set("font_cards", nil)
     w:fontCard("EB Garamond")
     D.w(0.4)
     D.shot("card")

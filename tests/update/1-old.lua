@@ -1,6 +1,6 @@
 -- With an old release: a reader marks things in four colours and sets something. What they see is written down for 2-new.lua.
 return function(D)
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local ui, hl = D.ui, D.ui.highlight
     local slots = { "yellow", "orange", "purple", "cyan" }
     for i, slot in ipairs(slots) do
@@ -15,10 +15,10 @@ return function(D)
         hl:saveHighlight(true)
         hl:clear()
     end
-    K.set("search", false)
+    Kit.set("search", false)
     local names = {}
     for _, slot in ipairs(slots) do
-        names[slot] = K.dot(hl, slot, false, function() end).hint
+        names[slot] = Kit.dot(hl, slot, false, function() end).hint
     end
     D.ok("four highlights", #ui.annotation.annotations == 4, #ui.annotation.annotations)
     G_reader_settings:saveSetting("update_test", {

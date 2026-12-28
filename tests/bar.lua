@@ -2,7 +2,7 @@
 return function(D)
     local Event = require("ui/event")
     local UIManager = require("ui/uimanager")
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local ui, ok, press = D.ui, D.ok, D.press
     local function bar() return D.find("comfort_bar") end
     local function open()
@@ -190,7 +190,7 @@ return function(D)
     D.w(0.3)
     press(D.named(D.find("comfort_card"), "Change this colour"))
     audit("one colour", D.find("comfort_card"))
-    K.set("recent", { "whale" })
+    Kit.set("recent", { "whale" })
     ui.search:onShowFulltextSearchInput()
     D.w(0.4)
     audit("search box", D.find("comfort_search"))
@@ -219,7 +219,7 @@ return function(D)
     D.closeAll()
 
     -- switched off: KOReader's menu, and the old headers
-    K.set("bar", false)
+    Kit.set("bar", false)
     D.tap(632, 60)
     ok("off: KOReader's menu", ui.menu.menu_container and not bar())
     ui.menu:onTapCloseMenu()
@@ -229,7 +229,7 @@ return function(D)
     ok("off: contents with its own header", D.named(D.find("comfort_toc"), "Look around the book"))
     D.shot("contents_off")
     D.closeAll()
-    K.set("bar", true)
+    Kit.set("bar", true)
 
     -- the light, on a clock: opening must feel like nothing
     local time = require("ui/time")

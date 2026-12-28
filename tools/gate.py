@@ -53,13 +53,24 @@ for page in ROOT.rglob("*.md"):
         if not (page.parent / link).exists():
             problems.append(f"{page.relative_to(ROOT)}: broken link to {link}")
 
+# ---- readable code ---------------------------------------------------------------
+marked = {(name, title.strip()) for name, text in code.items() for title in re.findall(r"^-- CORE: (.+)$", text, re.M)}
+listed = set(re.findall(r"^\| `([\w.]+)` \| ([^|]+?) \|", dev.split("### Where the logic is")[1].split("\n## ")[0], re.M))
+for name, title in sorted(marked - listed):
+    problems.append(f'"CORE: {title}" in {name} isn\'t in the table "Where the logic is" in docs/DEVELOPMENT.md')
+for name, title in sorted(listed - marked):
+    problems.append(f'docs/DEVELOPMENT.md says {name} has "CORE: {title}", but it hasn\'t')
+style = subprocess.run([sys.executable, str(ROOT / "tools/style.py")], capture_output=True, text=True)
+if style.returncode:
+    problems.append("the code doesn't explain itself everywhere: run python3 tools/style.py")
+
 # ---- the reader's data -------------------------------------------------------
-KEY = re.compile(r'K\.(?:set|get)\(\s*"([a-z_]+)"')
+KEY = re.compile(r'Kit\.(?:set|get)\(\s*"([a-z_]+)"')
 keys = {key for text in code.values() for key in KEY.findall(text)}
 known = set(re.findall(r"^    ([a-z_]+) = ", code["comfort_export.lua"], re.M))
-for key in sorted({k for text in code.values() for k in re.findall(r'K\.set\(\s*"([a-z_]+)"', text)} - known):
+for key in sorted({k for text in code.values() for k in re.findall(r'Kit\.set\(\s*"([a-z_]+)"', text)} - known):
     problems.append(f'setting "{key}": comfort_export.lua has it neither in MEANING nor in PRIVATE')
-traces = code["comfort_uninstall.lua"].split("local K = ")[0]
+traces = code["comfort_uninstall.lua"].split("local Kit = ")[0]
 for key in sorted({k for text in code.values() for k in re.findall(r'doc_settings:saveSetting\(\s*"(comfort_[a-z_]+)"', text)}):
     if key not in traces:
         problems.append(f'"{key}" is written into books, but the list at the top of comfort_uninstall.lua doesn\'t know it')

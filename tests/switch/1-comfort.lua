@@ -1,15 +1,15 @@
 -- A Comfort reader with settings of their own. Nothing here may change when an edition is installed over another.
 return function(D)
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local Palette = require("comfort_palette")
     local ui, ok = D.ui, D.ok
-    ok("Comfort edition", not K.typographer and K.get("edition") == nil)
+    ok("Comfort edition", not Kit.typographer and Kit.get("edition") == nil)
     ok("no type screens in it", not pcall(require, "comfort_type"))
     ui:handleEvent(require("ui/event"):new("ComfortType"))
     D.w(0.3)
     ok("nothing opens", D.top() == ui)
-    K.set("mark_style", "ribbon")
-    K.set("search", false)
+    Kit.set("mark_style", "ribbon")
+    Kit.set("search", false)
     Palette.list[1].name = "Mine"
     Palette.save()
     ui.profiles.data.stock = { settings = { name = "stock", order = { "font_size" } }, font_size = 22 }

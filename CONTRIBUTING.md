@@ -24,16 +24,17 @@ If an idea doesn't fit, that says nothing about the idea. It may make a good plu
 1. Fork the repository and create a branch from `main`.
 2. For a bug, start with a test that shows it. For a feature, add at least one test for each thing it promises.
 3. Keep the change focused. Unrelated improvements are easier to review as separate pull requests.
-4. Run the checks:
+4. Write it so that a stranger can read it: see [Writing readable code](docs/DEVELOPMENT.md#writing-readable-code).
+5. Run the checks:
 
    ```sh
    stylua .                     # formatting
-   python3 tools/gate.py        # missing documentation, untracked settings, broken links
+   python3 tools/gate.py        # missing explanations and documentation, untracked settings, broken links
    tests/unit.sh                # fast tests, no screen needed
    tests/run.sh <scenario>      # the part you changed, in a real KOReader
    ```
 
-5. Open a pull request that says what a reader will notice, and add a screenshot if a screen changed. GitHub runs the complete test suite.
+6. Open a pull request that says what a reader will notice, and add a screenshot if a screen changed. GitHub runs the complete test suite.
 
 ## Before you open a pull request
 

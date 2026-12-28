@@ -1,6 +1,6 @@
 -- Uninstalling: everything put back, every trace found, the plugin gone, and an honest report.
 return function(D)
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local DataStorage = require("datastorage")
     local DocSettings = require("docsettings")
     local Event = require("ui/event")
@@ -9,7 +9,7 @@ return function(D)
     local ui, ok, press = D.ui, D.ok, D.press
     local settings = G_reader_settings
     local function corners() return ui.gestures.data or ui.gestures.settings_data.data end -- 2026.07 or 2026.03
-    local data, dir = DataStorage:getDataDir(), K.dir
+    local data, dir = DataStorage:getDataDir(), Kit.dir
     ui:handleEvent(Event:new("GotoPage", 60))
     D.w(0.5)
 
@@ -54,14 +54,14 @@ return function(D)
     require("ffi/util").purgeDir(DocSettings:getSidecarDir(other))
 
     -- a reader who used everything
-    if K.typographer then
+    if Kit.typographer then
         local Controls, Looks = require("comfort_controls"), require("comfort_looks")
         local set = Controls.of(ui)
         Controls.apply(set, { font_size = 24, ligatures = "rare" })
         Looks.update(set, "evening")
         Looks.update(set, Looks.DEFAULT)
     end
-    K.set("palette", { { slot = "yellow", name = "Mine", code = "#FFE14D", shown = true } })
+    Kit.set("palette", { { slot = "yellow", name = "Mine", code = "#FFE14D", shown = true } })
     local Palette = require("comfort_palette")
     Palette.reload()
     Palette.apply(ui.highlight)
@@ -112,8 +112,8 @@ return function(D)
     local file = DocSettings:findSidecarFile(other)
     require("ffi/util").copyFile(file, file .. ".old")
     lfs.touch(file .. ".old", 1700000000, 1700000000)
-    K.set("type_books", { [other] = true, ["/mnt/card/away.epub"] = true })
-    util.writeToFile("local ok, K = pcall(require, 'comfort_kit')\n", data .. "/patches/9-mine.lua") -- the reader's own
+    Kit.set("type_books", { [other] = true, ["/mnt/card/away.epub"] = true })
+    util.writeToFile("local ok, Kit = pcall(require, 'comfort_kit')\n", data .. "/patches/9-mine.lua") -- the reader's own
     settings:flush()
     local safety = dofile(data .. "/settings.reader.lua")
     safety.style_tweaks = { comfort_rare_ligatures = true, a_blue = true }
@@ -129,7 +129,7 @@ return function(D)
         ok("help: " .. button.hint, require("comfort_help")[button.hint])
     end
     press(D.named(screen, "Cancel"))
-    ok("cancel changes nothing", D.top() == ui and not K.gone and K.get("palette") and not K.get("leave_later"))
+    ok("cancel changes nothing", D.top() == ui and not Kit.gone and Kit.get("palette") and not Kit.get("leave_later"))
     Uninstall.show(ui)
     D.w(0.4)
     screen = D.find("comfort_leave")

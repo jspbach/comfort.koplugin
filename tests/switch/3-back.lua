@@ -1,6 +1,6 @@
 -- Comfort installed over the Typographer: it notices, says what is left, and cleans up.
 return function(D)
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local Leave = require("comfort_leave")
     local Palette = require("comfort_palette")
     local lfs = require("libs/libkoreader-lfs")
@@ -50,10 +50,13 @@ return function(D)
     for key in pairs(defaults:readSetting("comfort")) do
         ok("no trace: " .. key, not key:find("^type_") and key ~= "looks" and key ~= "leave_later")
     end
-    ok("a lost book is cleaned when it turns up", K.get("leave_books") == "back")
-    ok("files are gone", not lfs.attributes(K.dir .. "/comfort_type.lua") and not lfs.attributes(K.dir .. "/lessons"))
-    ok("the others stay", lfs.attributes(K.dir .. "/icons/next.svg"))
-    ok("settings kept", K.get("mark_style") == "ribbon" and Palette.list[1].name == "Mine")
+    ok("a lost book is cleaned when it turns up", Kit.get("leave_books") == "back")
+    ok(
+        "files are gone",
+        not lfs.attributes(Kit.dir .. "/comfort_type.lua") and not lfs.attributes(Kit.dir .. "/lessons")
+    )
+    ok("the others stay", lfs.attributes(Kit.dir .. "/icons/next.svg"))
+    ok("settings kept", Kit.get("mark_style") == "ribbon" and Palette.list[1].name == "Mine")
     ok("it doesn't ask again", not D.find("comfort_leave") and not Leave.pending(ui))
     D.shot("after")
     D.done()

@@ -2,7 +2,7 @@
 -- dictionary has to be installed.
 return function(D)
     local Event = require("ui/event")
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local Typeset = require("comfort_typeset")
     local UIManager = require("ui/uimanager")
     local ui, ok, press = D.ui, D.ok, D.press
@@ -167,6 +167,6 @@ return function(D)
         "hidden search words are dropped",
         not Typeset.entry({ is_html = true, definition = 'x <font color="white">y</font>' }):find("y")
     )
-    ok("setting remembered", K.get("dict_all") ~= nil)
+    ok("setting remembered", Kit.get("dict_all") ~= nil)
     D.done()
 end

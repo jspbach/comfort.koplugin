@@ -1,7 +1,11 @@
 -- What a long press says: the name of a button, and what it does. Every button in Comfort has its line here,
 -- under its name; a button whose use depends on the screen brings its own text instead (`help`).
+--
+-- Both sides are translated: the key has to be the very text that the button passes to Kit as its name (`hint`).
+-- Kit.explain looks them up here.
 local _ = require("gettext")
 
+---@type table<string, string>
 return {
     -- reading bar
     [_("Library")] = _("Closes this book and shows your books."),

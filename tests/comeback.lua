@@ -1,6 +1,6 @@
 -- After tests/uninstall.lua, on the same settings: Comfort is installed again and finds the copy.
 return function(D)
-    local K = require("comfort_kit")
+    local Kit = require("comfort_kit")
     local Books = require("comfort_books")
     local DocSettings = require("docsettings")
     local Import = require("comfort_import")
@@ -10,7 +10,7 @@ return function(D)
     D.w(1)
     ok("it says welcome back", D.top().ok_text == "Bring back")
     D.shot("welcome")
-    ok("nothing yet", K.get("palette")[1].name == nil and ui.doc_settings:hasNot("comfort_ledger"))
+    ok("nothing yet", Kit.get("palette")[1].name == nil and ui.doc_settings:hasNot("comfort_ledger"))
     local worded
     for _, a in ipairs(ui.annotation.annotations) do
         worded = worded or not a.drawer and a.note == "Orange"
@@ -34,7 +34,7 @@ return function(D)
         "names and shades",
         Palette.name(ui.highlight, "yellow") == "Mine" and Palette.code(ui.highlight, "yellow") == "#FFE14D"
     )
-    if K.typographer then
+    if Kit.typographer then
         ok("the look", ui.profiles.data.evening and ui.profiles.data.evening.font_size == 24)
         ok("size here", ui.document.configurable.font_size == 24, ui.document.configurable.font_size)
         ok("size for new books", G_reader_settings:readSetting("copt_font_size") == 24)
@@ -100,7 +100,7 @@ return function(D)
         facts[section.name] = section
     end
     ok("format 1: colours", facts["comfort settings"].settings.palette[1].code == "#FFE14D")
-    if K.typographer then
+    if Kit.typographer then
         ok("format 1: look", facts["look evening"].settings.font_size == 24)
     end
     D.done()

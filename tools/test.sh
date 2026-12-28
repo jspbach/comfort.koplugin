@@ -38,7 +38,7 @@ if wants leave; then
     done
 fi
 if wants update; then
-    for old in v0.0.1 v0.0.2; do # add every release here: any of them updates straight to this one
+    for old in v0.0.1 v0.0.2 v0.0.3-beta; do # add every release here: any of them updates straight to this one
         echo "=== Updating from $old"
         if ! git -C "$ROOT" rev-parse -q --verify "$old^{commit}" > /dev/null; then
             echo "skipped: no $old here (git fetch --tags)"
